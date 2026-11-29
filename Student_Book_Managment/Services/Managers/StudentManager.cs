@@ -4,9 +4,10 @@ using Student_Book_Managment.Helpers;
 using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.UI.Printers;
+using Student_Book_Managment.Models.Books;
 using Student_Managment.Models;
 
-namespace Student_Book_Managment.Services.StudentsService
+namespace Student_Book_Managment.Services.Managers
 {
     static class StudentManager
     {
@@ -16,9 +17,10 @@ namespace Student_Book_Managment.Services.StudentsService
         private static readonly Dictionary<int, Student> IdToStudentMap = new Dictionary<int, Student>();
         private static readonly Dictionary<string, Student> EmailToStudentMap = new Dictionary<string, Student>(StringComparer.OrdinalIgnoreCase);
         private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "students.json");
-        public static async Task InitializeAsync()
+
+        public static void Initlialize()
         {
-            StudentStorageData data = await JsonFIleStorage.LoadAsync<StudentStorageData>(FilePath);
+            StudentStorageData data = JsonFIleStorage.Load<StudentStorageData>(FilePath);
 
             Student.Count = data.IdCount;
 
@@ -28,7 +30,7 @@ namespace Student_Book_Managment.Services.StudentsService
             }
         }
 
-        private async static void SaveAllAsync() => await JsonFIleStorage.SaveAsync(new StudentStorageData(studentsList, Student.Count), FilePath);
+        public static bool SaveAll() => JsonFIleStorage.Save(new StudentStorageData(studentsList, Student.Count), FilePath);
 
         private static void AddToCollections(Student s)
         {
@@ -55,10 +57,9 @@ namespace Student_Book_Managment.Services.StudentsService
         {
             // searching for Student object that has the same email as the one that is passed in by checking 
             // Email to student map dictionary, keyed by email, value being the student.
-            if (EmailToStudentMap.TryGetValue(email, out Student? student)) 
+            if (EmailToStudentMap.TryGetValue(email, out Student? student))
             {
                 // if the student object is found, we check if that student's property values match with the passed in ones (name & password).
-
                 // checking if names match
                 bool nameMatches = student.Name == name;
 
@@ -82,9 +83,6 @@ namespace Student_Book_Managment.Services.StudentsService
                 return false; // if student with the passed in email couldn't be found, it isn't valid, and we return false.
             }
         }
-
-
-        public static bool IsEmpty() => studentsList.Count == 0;
 
         public static bool ModifyGrade(Student student, char grade)
         {
@@ -118,7 +116,7 @@ namespace Student_Book_Managment.Services.StudentsService
                     BestGradeToStudentsMap.Add(grade, students); // otherwise create new kvp, key being the grade, value being new list of students containing the student.
                 }
 
-                SaveAllAsync(); // saving to json files after modifying collection.
+                SaveAll(); // saving to json files after modifying collection.
                 return true;
             }
             else
@@ -190,8 +188,9 @@ namespace Student_Book_Managment.Services.StudentsService
             }
         }
 
-        public static bool IdIsValid(int id) => IdToStudentMap.ContainsKey(id);
-        private static bool StudentExists(Student student) => IdIsValid(student.Id);
+        public static bool IsEmpty() => studentsList.Count == 0;
+        public static bool EmailIsValid(string email) => EmailToStudentMap.ContainsKey(email);
+        private static bool StudentExists(Student student) => EmailIsValid(student.Email);
         public static bool FindStudentById(int id, out Student? foundStudent) => IdToStudentMap.TryGetValue(id, out foundStudent);
 
         public static bool AddStudent(Student student)
@@ -203,7 +202,7 @@ namespace Student_Book_Managment.Services.StudentsService
             else
             {
                 AddToCollections(student);
-                SaveAllAsync();
+                SaveAll();
                 return true;
             }
         }
@@ -212,13 +211,16 @@ namespace Student_Book_Managment.Services.StudentsService
         {
             if (StudentExists(student))
             {
+                RemoveAllBorrowedBooks();
+
                 BestGradeToStudentsMap.TryGetValue(student.Grade, out List<Student>? students);
                 students?.Remove(student);
                 studentsList.Remove(student);
                 IdToStudentMap.Remove(student.Id);
                 RollToStudentsMap[student.RollNum].Remove(student);
                 EmailToStudentMap.Remove(student.Email);
-                SaveAllAsync();
+
+                SaveAll();
                 return true;
             }
             else
@@ -229,20 +231,36 @@ namespace Student_Book_Managment.Services.StudentsService
 
         public static bool RemoveAllStudents()
         {
-            if (studentsList.Count > 0)
+            if (IsEmpty())
             {
+                return false;
+            }
+            else
+            {
+                RemoveAllBorrowedBooks();
+
                 studentsList.Clear();
                 IdToStudentMap.Clear();
                 BestGradeToStudentsMap.Clear();
                 RollToStudentsMap.Clear();
                 EmailToStudentMap.Clear();
-                SaveAllAsync();
+                SaveAll();
                 return true;
             }
-            else
+        }
+
+        public static void RemoveAllBorrowedBooks()
+        {
+            foreach (Student s in studentsList)
             {
-                return false;
+                foreach (Book b in s.BorrowedBooks)
+                {
+                    b.BorrowedByStudentId = null;
+                }
+
+                s.BorrowedBooks.Clear();
             }
+
         }
 
     }

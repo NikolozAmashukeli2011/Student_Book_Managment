@@ -15,9 +15,9 @@ namespace Student_Book_Managment.Services.Managers
         private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "books.json"); // appContent.basedirectory -> current directory. data - subfolder. 
                                                                                                                 // books.json -> json file. 
 
-        public static async Task InitializeAsync()
+        public static void Initialize()
         {
-            BookStorageData data = await JsonFIleStorage.LoadAsync<BookStorageData>(FilePath);
+            BookStorageData data = JsonFIleStorage.Load<BookStorageData>(FilePath);
 
             Book.Count = data.IdCount;
 
@@ -27,7 +27,7 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
-        private static async Task<bool> SaveAllAsync() => await JsonFIleStorage.SaveAsync(new BookStorageData(Book.Count, SetOfBooks), FilePath);
+        public static bool SaveAll () =>  JsonFIleStorage.Save(new BookStorageData(Book.Count, SetOfBooks), FilePath);
 
         private static void AddToAll(Book b)
         {
@@ -54,7 +54,7 @@ namespace Student_Book_Managment.Services.Managers
 
         public static bool IsEmpty() => SetOfBooks.Count == 0;
 
-        public static async Task<bool> AddBookAsync(Book book)
+        public static bool AddBook(Book book)
         {
             if (BookExists(book))
             {
@@ -63,7 +63,7 @@ namespace Student_Book_Managment.Services.Managers
             else
             {
                 AddToAll(book);
-                await SaveAllAsync();
+                SaveAll();
                 return true;
             }
         }
@@ -122,7 +122,7 @@ namespace Student_Book_Managment.Services.Managers
             return foundBook != null;
         }
 
-        public static async Task<bool> RemoveBookAsync(Book book)
+        public static bool RemoveBook(Book book)
         {
             if (BookExists(book))
             {
@@ -152,8 +152,6 @@ namespace Student_Book_Managment.Services.Managers
                 TitleToBookMap.Remove(book.Title);
                 IdToBookMap.Remove(book.Id);
 
-                await SaveAllAsync();
-
                 return true;
             }
             else
@@ -162,7 +160,7 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
-        public static async Task<bool> RemoveAllBooksAsync()
+        public static bool RemoveAllBooks()
         {
             if (SetOfBooks.Count > 0)
             {
@@ -171,7 +169,6 @@ namespace Student_Book_Managment.Services.Managers
                 IdToBookMap.Clear();
                 AuthorToBooksSetMap.Clear();
                 YearToBooksSortedList.Clear();
-                await SaveAllAsync();
                 return true;
             }
             else

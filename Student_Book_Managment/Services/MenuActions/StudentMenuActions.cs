@@ -3,7 +3,7 @@ using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.Prompters;
 using Student_Book_Managment.Helpers.UI.Printers;
-using Student_Book_Managment.Services.StudentsService;
+using Student_Book_Managment.Services.Managers;
 using Student_Managment.Models;
 
 namespace Student_Book_Managment.Services.MenuActions
@@ -85,7 +85,7 @@ namespace Student_Book_Managment.Services.MenuActions
             }
             else
             {
-                MarkupPrinter.PrintError("\nadding the Student failed!");
+                MarkupPrinter.PrintError($"\nadding the Student failed. email: {studentToAdd.Email} is already taken!");
             }
         }
 
@@ -209,6 +209,7 @@ namespace Student_Book_Managment.Services.MenuActions
 
             if (sure)
             {
+                StudentManager.RemoveAllStudents();
                 MarkupPrinter.PrintSuccess("\nStudents removed successfully!");
             }
         }

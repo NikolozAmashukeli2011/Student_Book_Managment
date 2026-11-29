@@ -1,5 +1,9 @@
 ﻿using Student_Book_Managment.Exceptions;
+using Student_Book_Managment.Helpers.Printers;
+using Student_Book_Managment.Helpers.Printers.TableStyles;
+using Student_Book_Managment.Helpers.UI.Printers;
 using Student_Book_Managment.Models.Books;
+using Student_Book_Managment.Services;
 using Student_Managment.Models;
 
 namespace Student_Book_Managment.Services.Managers
@@ -9,7 +13,7 @@ namespace Student_Book_Managment.Services.Managers
     {
         private static readonly Dictionary<int, int> BookIdToBorrowerId = new Dictionary<int, int>();
 
-        public static void BorrowBook(Student student, Book book)
+        public static bool BorrowBook(Student student, Book book)
         {
             if (book.BorrowedByStudentId == null) // if no one is borrowing this book currently, we set the property to student.id.
             {
@@ -25,6 +29,7 @@ namespace Student_Book_Managment.Services.Managers
                 }
 
                 student.BorrowedBooks.Add(book); // adding book object to borrowed books property of the student.
+                return DataStore.SaveAll();
             }
             else if (book.BorrowedByStudentId == student.Id) // if the student who is trying to borrow this book is already borrowing this book,
                                                              // or book's borrowedByStudentId isnt null, meaning it is borrowed by someone else,
@@ -34,7 +39,7 @@ namespace Student_Book_Managment.Services.Managers
             }
             else
             {
-                throw new BookBorrowedException($"Book is already borrowed by student with id: {student.Id}.");
+                throw new BookBorrowedException($"Book is already borrowed by student with id: {book.BorrowedByStudentId}.");
             }
         }
 
@@ -48,25 +53,50 @@ namespace Student_Book_Managment.Services.Managers
             {
                 book!.BorrowedByStudentId = null;
                 BookIdToBorrowerId.Remove(bookId);
-                return true;
+                return DataStore.SaveAll();
             }
             else
             {
                 return false;
             }
         }
+        public static bool RemoveBook(Book book)
+        {
+            if (BookIdToBorrowerId.TryGetValue(book.Id, out int borrowerId))
+            {
+                if (StudentManager.FindStudentById(borrowerId, out Student? student))
+                {
+                    student!.BorrowedBooks.Remove(book);
+                }
+            }
+
+            BookManager.RemoveBook(book);
+            BookIdToBorrowerId.Remove(book.Id);
+
+            return DataStore.SaveAll();
+        }
+
+        public static bool RemoveAllBooks()
+        {
+            BookIdToBorrowerId.Clear();
+            StudentManager.RemoveAllBorrowedBooks();
+            BookManager.RemoveAllBooks();
+            return DataStore.SaveAll();
+        }
 
         public static void DisplayBorrowedBooks(Student student)
         {
             if (student.BorrowedBooks.Count == 0)
             {
-                Console.WriteLine("Student hasn't borrowed any books!\n");
+                MarkupPrinter.PrintError("Student hasn't borrowed any books!\n");
             }
             else
             {
+                MarkupPrinter.PrintColoredHeader("Borrowed Books", MethodStyles.DisplayStyles);
+
                 foreach (Book book in student.BorrowedBooks)
                 {
-                    Console.WriteLine(book);
+                    TablePrinter.PrintObj(book, MethodStyles.DisplayStyles);
                 }
             }
         }

@@ -11,11 +11,11 @@ namespace Student_Book_Managment.Services.MenuActions
     static class BookMenuActions // MenuAction folder contains 2 static classes (Book and Student MenuActions) that have actual complete methods,
                                  // meaning: getting user input, calling manager methods, and displaying text based on the result.
     {
-        public static async void AddBook()
+        public static void AddBook()
         {
             Book book = BookPrompter.PromptBook();
 
-            bool success = await BookManager.AddBookAsync(book);
+            bool success = BookManager.AddBook(book);
 
             if (success)
             {
@@ -48,9 +48,14 @@ namespace Student_Book_Managment.Services.MenuActions
 
             try
             {
-                LibraryManager.BorrowBook(Session.CurrentStudent!, book!);
-
-                MarkupPrinter.PrintSuccess($"{Session.CurrentStudent!.Name} borrowed {book!.Title} successfully!");
+                if (LibraryManager.BorrowBook(Session.CurrentStudent!, book!))
+                {
+                    MarkupPrinter.PrintSuccess($"{Session.CurrentStudent!.Name} borrowed {book!.Title} successfully!");
+                }
+                else
+                {
+                    MarkupPrinter.PrintError("Borrowing failed!");
+                }
             }
             catch (BookBorrowedException ex)
             {
@@ -128,7 +133,7 @@ namespace Student_Book_Managment.Services.MenuActions
             }
         }
 
-        public static async void RemoveBookById()
+        public static void RemoveBookById()
         {
             if (BookManager.IsEmpty())
             {
@@ -140,8 +145,7 @@ namespace Student_Book_Managment.Services.MenuActions
 
             if (BookManager.GetBookById(id, out Book? foundBook))
             {
-                bool success = await BookManager.RemoveBookAsync(foundBook!);
-
+                bool success = LibraryManager.RemoveBook(foundBook!);
                 if (success)
                 {
                     MarkupPrinter.PrintSuccess("\nBook removed successfully!");
@@ -159,7 +163,7 @@ namespace Student_Book_Managment.Services.MenuActions
 
         }
 
-        public static async void RemoveAllBooks()
+        public static void RemoveAllBooks()
         {
             if (BookManager.IsEmpty())
             {
@@ -171,8 +175,14 @@ namespace Student_Book_Managment.Services.MenuActions
 
             if (sure)
             {
-                await BookManager.RemoveAllBooksAsync();
-                MarkupPrinter.PrintSuccess("\nBooks removed successfully!");
+                if (LibraryManager.RemoveAllBooks())
+                {
+                    MarkupPrinter.PrintSuccess("\nBooks removed successfully!");
+                }
+                else
+                {
+                    MarkupPrinter.PrintError("\nRemoving the books failed!");
+                }
             }
         }
 

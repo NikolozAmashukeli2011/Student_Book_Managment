@@ -20,6 +20,8 @@ namespace Student_Book_Managment.Helpers.Prompters
 
         public static string? PromptPassword(string txt = "Input student's password (type Back to return): ", string errTxt = "Input must be a text, try again: ", Func<string, bool>? validator = null)
         {
+            if (validator is null) errTxt = "Password must be 8 chars long, must contain 1 upper and lower case letter & 1 symbol. try again: ";
+
             validator ??= IsValidPassword;
             return Prompter.TryPromptValid(txt, errTxt, p => validator(p), out string password, canExit: true) ? password : null;
         }

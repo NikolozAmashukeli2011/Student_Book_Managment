@@ -6,13 +6,13 @@ namespace Student_Book_Managment.DataHandlers
     {
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions() { WriteIndented = true };
 
-        public async static Task<bool> SaveAsync<T>(T data, string path)
+        public static bool Save<T>(T data, string path)
         {
             try
             {
                 string json = JsonSerializer.Serialize(data, Options);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                await File.WriteAllTextAsync(path, json);
+                 File.WriteAllText(path, json);
                 return true;
             }
             catch (IOException ex)
@@ -27,13 +27,13 @@ namespace Student_Book_Managment.DataHandlers
             }
         }
 
-        public async static Task<T> LoadAsync<T>(string path) where T : new() // T : new() means T must be a type with an empty constructor.
+        public static T Load<T>(string path) where T : new() // T : new() means T must be a type with an empty constructor.
         {
             if (!File.Exists(path)) return new T();
 
             try
             {
-                string json = await File.ReadAllTextAsync(path);
+                string json = File.ReadAllText(path);
                 return JsonSerializer.Deserialize<T>(json, Options) ?? new T();
             }
             catch (IOException ex)

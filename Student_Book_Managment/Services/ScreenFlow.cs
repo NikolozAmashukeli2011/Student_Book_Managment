@@ -8,7 +8,7 @@ namespace Student_Book_Managment.Services
     internal static class ScreenFlow
     {
         private static ROLES UserRole; // Storing the role result that was returned by PromptPrinter.SelectionPrinter called in RoleScreen method.
-        private static MENUACTION[] AvaliableActions; // storing names of actions that user can run based on the role.
+        private static MENUACTION[] AvaliableActions = []; // storing names of actions that user can run based on the role.
         private static MENUACTION ActionChoice; // variable storing the method user picked to run.
 
 
@@ -52,8 +52,8 @@ namespace Student_Book_Managment.Services
 
             AUTH choice = PromptPrinter.SelectionPrinter(title: "What would you like to do?", choices: choices, converter: optionsConverter);
 
-            if(choice is AUTH.Back)  return SCREEN.Role;
-   
+            if (choice is AUTH.Back) return SCREEN.Role;
+
 
             if (choice == AUTH.Login)
             {
@@ -70,7 +70,7 @@ namespace Student_Book_Managment.Services
             }
             else
             {
-               return SCREEN.Menu;
+                return SCREEN.Menu;
             }
         }
 
@@ -84,10 +84,12 @@ namespace Student_Book_Managment.Services
             if (ActionChoice is MENUACTION.Exit)
             {
                 return SCREEN.Exit;
-            } else if(ActionChoice is MENUACTION.Back)
+            }
+            else if (ActionChoice is MENUACTION.Back)
             {
                 return SCREEN.Role;
-            } else
+            }
+            else
             {
                 MenuCatalog.Actions[ActionChoice]();
                 return SCREEN.Menu;

@@ -1,10 +1,9 @@
 ﻿using Student_Book_Managment.Enums;
 using Student_Book_Managment.Services;
 using Student_Book_Managment.Services.Managers;
-using Student_Book_Managment.Services.StudentsService;
 
-await StudentManager.InitializeAsync(); // InitilizeAsync method reads the data from the json files asynchronously, and refills the collections of manager classes.
-await BookManager.InitializeAsync();
+StudentManager.Initlialize(); // InitilizeAsync method reads the data from the json files asynchronously, and refills the collections of manager classes.
+BookManager.Initialize();
 
 SCREEN screen = SCREEN.Role;
 
