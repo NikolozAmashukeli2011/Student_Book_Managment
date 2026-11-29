@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Student_Book_Managment.Enums
 {
-    public enum MenuAction
+    public enum MENUACTION
     {
         // Add
         AddStudent,
@@ -35,6 +35,9 @@ namespace Student_Book_Managment.Enums
         RemoveBookById,
         RemoveAllStudents,
         RemoveAllBooks,
+
+        // Back
+        Back,
 
         // Exit
         Exit

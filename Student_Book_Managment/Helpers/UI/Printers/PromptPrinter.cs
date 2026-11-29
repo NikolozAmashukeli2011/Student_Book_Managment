@@ -12,13 +12,28 @@ namespace Student_Book_Managment.Helpers.UI.Printers
             SelectionPrompt<T> prompt = new SelectionPrompt<T>()
             .Title(ttl)
             .AddChoices(choices)
-            .PageSize(pgSz)
-            .Mode(SelectionMode.Leaf);
+            .PageSize(pgSz);
 
             if (converter != null)
             {
                 prompt.UseConverter(converter);
             }
+
+            return AnsiConsole.Prompt(prompt);
+        }
+
+        public static bool SelectionPromptConfirm(string title = "Confirm your action")
+        {
+            string converter(bool boolean) => boolean switch
+            {
+                true => "[green]Yes[/]",
+                false => "[red]No[/]"
+            };
+
+            SelectionPrompt<bool> prompt = new SelectionPrompt<bool>()
+                .Title(title)
+                .AddChoices([true, false])
+                .UseConverter(converter);
 
             return AnsiConsole.Prompt(prompt);
         }

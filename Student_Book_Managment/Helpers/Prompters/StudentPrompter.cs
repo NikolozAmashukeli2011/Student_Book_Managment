@@ -1,46 +1,69 @@
 ﻿using Student_Managment.Models;
+using System.Net.Mail;
 
 namespace Student_Book_Managment.Helpers.Prompters
 {
     internal class StudentPrompter
     {
+        private static bool IsValidPassword(string? password)
+        {
+            if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
+                return false;
 
-        public static int PromptId(string txt = "Input Student's Id: ", string errTxt = "Input must be an integer, try again: ") => Prompter.PromptGeneric<int>(txt, errTxt);
+            bool hasUpper = password.Any(char.IsUpper);
+            bool hasLower = password.Any(char.IsLower);
+            bool hasDigit = password.Any(char.IsDigit);
+            bool hasSymbol = password.Any(ch => !char.IsLetterOrDigit(ch));
 
-        public static string PromptName(string txt = "Input student's name: ", string errTxt = "input must be a text, try again: ",
+            return hasUpper && hasLower && hasDigit && hasSymbol;
+        }
+
+        public static string? PromptPassword(string txt = "Input student's password (type Back to return): ", string errTxt = "Input must be a text, try again: ", Func<string, bool>? validator = null)
+        {
+            validator ??= IsValidPassword;
+            return Prompter.TryPromptValid(txt, errTxt, p => validator(p), out string password, canExit: true) ? password : null;
+        }
+
+        public static int? PromptAge(string txt = "Input student's Age (type Back to return): ", string errTxt = "Input must be an integer, try again: ", string retryTxt = "Age must be below 100 and above 6, try again: ")
+        {
+            return Prompter.TryPromptValid(txt, errTxt, a => a is >= 6 and <= 100, out int age, canExit: true) ? age : null;
+        }
+
+        public static int PromptId(string txt = "Input student's Id (type Back to return): ", string errTxt = "Input must be an integer, try again: ") => Prompter.PromptGeneric<int>(txt, errTxt);
+
+        public static string? PromptName(string txt = "Input student's name (type Back to return): ", string errTxt = "input must be a text, try again: ",
         string retryTxt = "Input mustn't be an empty text, and shouldn't contain a number, try again: ")
         {
-            string name = Prompter.PromptString(txt, errTxt, retryTxt);
-
-            while (name.Any(char.IsDigit)) // checking if atleast one char is a digit, if so, we make user input again.
-            {
-                name = Prompter.PromptString(txt, retryTxt, errTxt);
-            }
-
-            return name.Trim();
+            return Prompter.TryPromptValid(txt, errTxt, n => !string.IsNullOrEmpty(n) && !n.Any(char.IsDigit), out string name, canExit: true) ? name.Trim() : null;
         }
 
-        public static int PromptRollNum(string txt = "Input student's roll number: ", string errTxt = "input must be an integer, try again: ") => Prompter.PromptGeneric<int>(txt, errTxt);
-
-        public static char PromptGrade()
+        public static int? PromptRollNum(string txt = "Input student's roll number (type Back to return): ", string errTxt = "input must be an integer, try again: ")
         {
-            char grade = char.ToUpper(Prompter.PromptGeneric<char>("Input student's grade: ", "Grade must be a char, try again: "));
-
-            while (!Student.IsValidGrade(grade))
-            {
-                grade = char.ToUpper(Prompter.PromptGeneric<char>("Input must be a char (A-F, excluding E), try again: ", "Grade must be a char, try again: "));
-            }
-
-            return grade;
+            if (Prompter.TryPromptGeneric(txt, errTxt, out int num, canExit: true)) return num; return null;
         }
 
-        public static Student PromptStudent()
+        public static char? PromptGrade(string txt = "Input student's grade (type Back to return): ", string errTxt = "Grade must be a char, try again: ")
         {
-            string name = PromptName();
-            int rollNum = PromptRollNum();
-            char grade = PromptGrade();
+            return Prompter.TryPromptValid(txt, errTxt, g => Student.IsValidGrade(char.ToUpper(g)), out char grade, canExit: true) ? char.ToUpper(grade) : null;
+        }
 
-            return new Student(name, rollNum, grade);
+        public static string? PromptEmail(string txt = "Input student's email (type Back to return): ", string errTxt = "Input must be an valid Email, try again: ")
+        {
+            return Prompter.TryPromptValid(txt, errTxt, e => MailAddress.TryCreate(e, out MailAddress? parsed) && parsed.Address == e, out string email, canExit: true) ? email : null;
+        }
+
+        public static Student? PromptStudent()
+        {
+            if (PromptPassword() is not string password) return null;
+            if (PromptAge() is not int age) return null;
+            if (PromptName() is not string name) return null;
+            if (PromptRollNum() is not int rollNum) return null;
+            if (PromptGrade() is not char grade) return null;
+            if (PromptEmail() is not string email) return null;
+
+            Student student = Student.Register(password, age, name, rollNum, grade, email);
+
+            return student;
         }
     }
 }

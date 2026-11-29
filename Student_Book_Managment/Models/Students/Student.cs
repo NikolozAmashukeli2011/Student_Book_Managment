@@ -1,6 +1,8 @@
 ﻿using Student_Book_Managment.Attributes;
 using Student_Book_Managment.Exceptions;
+using Student_Book_Managment.Helpers;
 using Student_Book_Managment.Models.Books;
+using System.Text.Json.Serialization;
 
 namespace Student_Managment.Models
 {
@@ -9,10 +11,16 @@ namespace Student_Managment.Models
         public static readonly HashSet<char> grades = new HashSet<char>() { 'A', 'B', 'C', 'D', 'F' }; // set of chars which is used to prevent invalid grades via .contains().
         public HashSet<Book> BorrowedBooks = []; // storing the set of books that this student has borrowed from the library.
         public int Id { get; set; }
+        public int Age { get; set; }
+        public string Email { get; set; } = string.Empty;
+        [HideInTable]
+        public string PasswordHash { get; private set; }
+        [HideInTable]
+        public string PasswordSalt { get; private set; }
         public string Name { get; set; } = string.Empty;
         public int RollNum { get; set; }
         private static int _Count = 0;
-        [HideInTable]
+        [HideInTable] // attribute that goes on properties, which hides them from the table (UI/Printers/TablePrinter.cs).
         public static int Count
         {
             get
@@ -47,22 +55,39 @@ namespace Student_Managment.Models
 
         }
 
+        [JsonConstructor] // jsonSerializer ignores private constructors on default, which would cause an exception in my case, since i read from json files and create student objects.
+                          // JsonConstructor attribute tells jsonSerializer to use this constructor.
 
-        public static bool IsValidGrade(char grade) => grades.Contains(grade); // preventing invalid grade arguments.
-
-
-        public Student(string name, int rollNum, char grade)
+        // private constructor is for loading data from json files.
+        private Student(int id, int age, string name, int rollNum, char grade, string email, string passwordHash, string passwordSalt)
         {
-            Count++;
-            Id = Count;
+            Id = id;
+            Age = age;
             Name = name;
             RollNum = rollNum;
             Grade = grade;
+            Email = email;
+            PasswordHash = passwordHash;
+            PasswordSalt = passwordSalt;
         }
+
+        // register is for creating brand new students.
+        public static Student Register(string password, int age, string name, int rollNum, char grade, string email)
+        {
+            Count++; // increasing id count
+            int id = Count; // setting id variable to count
+            (string hash, string salt) = PasswordHasher.Create(password); // creating password hash and salt.
+            Student student = new Student(id, age, name, rollNum, grade, email, hash, salt); // returning new student.
+            return student;
+        }
+
+        public bool PasswordIsValid(string password) => PasswordHasher.Verify(password, PasswordHash, PasswordSalt);
+
+        public static bool IsValidGrade(char grade) => grades.Contains(grade); // preventing invalid grade arguments.
 
         public override string ToString()
         {
-            return $"Id: {Id}, Name: {Name}, Roll Number: {RollNum}, Grade: {Grade}.\n";
+            return $"Id: {Id}, Name: {Name}, Age: {Age}, Roll Number: {RollNum}, Grade: {Grade}, Email: {Email}.\n";
         }
     }
 }

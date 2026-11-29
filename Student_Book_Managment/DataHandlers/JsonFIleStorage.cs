@@ -6,20 +6,24 @@ namespace Student_Book_Managment.DataHandlers
     {
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions() { WriteIndented = true };
 
-        public async static Task SaveAsync<T>(T data, string path)
+        public async static Task<bool> SaveAsync<T>(T data, string path)
         {
             try
             {
                 string json = JsonSerializer.Serialize(data, Options);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 await File.WriteAllTextAsync(path, json);
+                return true;
             }
             catch (IOException ex)
             {
                 Console.WriteLine($"Couldn't save. {ex.Message}.");
+                return false;
             }
             catch (UnauthorizedAccessException ex)
             {
                 Console.WriteLine($"You don't have permission to modify the file. {ex.Message}.");
+                return false;
             }
         }
 

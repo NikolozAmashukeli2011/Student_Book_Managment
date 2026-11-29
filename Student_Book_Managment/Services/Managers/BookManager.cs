@@ -1,9 +1,8 @@
 ﻿using Student_Book_Managment.DataHandlers;
-using Student_Book_Managment.Models.Books;
-using Spectre.Console;
+using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.UI.Printers;
-using Student_Book_Managment.Helpers.Printers;
+using Student_Book_Managment.Models.Books;
 namespace Student_Book_Managment.Services.Managers
 {
     static class BookManager // Manager class, which contains multiple data structures for fast lookups, and methods that operate on books data.
@@ -13,7 +12,8 @@ namespace Student_Book_Managment.Services.Managers
         public static Dictionary<string, Book> TitleToBookMap = new Dictionary<string, Book>(StringComparer.OrdinalIgnoreCase);
         public static Dictionary<int, Book> IdToBookMap = new Dictionary<int, Book>();
         public static SortedList<int, HashSet<Book>> YearToBooksSortedList = new SortedList<int, HashSet<Book>>();
-        private static readonly string FilePath = @"C:\Users\user\Desktop\Backend\Projects\Student&BookManagment\Student_Book_Managment\JsonFolders\Books.json";
+        private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "books.json"); // appContent.basedirectory -> current directory. data - subfolder. 
+                                                                                                                // books.json -> json file. 
 
         public static async Task InitializeAsync()
         {
@@ -27,8 +27,8 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
-        private static async void SaveAllAsync() => await JsonFIleStorage.SaveAsync(new BookStorageData(Book.Count, SetOfBooks), FilePath);
-            
+        private static async Task<bool> SaveAllAsync() => await JsonFIleStorage.SaveAsync(new BookStorageData(Book.Count, SetOfBooks), FilePath);
+
         private static void AddToAll(Book b)
         {
             if (!AuthorToBooksSetMap.TryGetValue(b.Author, out HashSet<Book>? booksSet))
@@ -52,7 +52,9 @@ namespace Student_Book_Managment.Services.Managers
 
         private static bool BookExists(Book b) => IdToBookMap.ContainsKey(b.Id);
 
-        public static bool AddBook(Book book)
+        public static bool IsEmpty() => SetOfBooks.Count == 0;
+
+        public static async Task<bool> AddBookAsync(Book book)
         {
             if (BookExists(book))
             {
@@ -61,7 +63,7 @@ namespace Student_Book_Managment.Services.Managers
             else
             {
                 AddToAll(book);
-                SaveAllAsync();
+                await SaveAllAsync();
                 return true;
             }
         }
@@ -120,7 +122,7 @@ namespace Student_Book_Managment.Services.Managers
             return foundBook != null;
         }
 
-        public static bool RemoveBook(Book book)
+        public static async Task<bool> RemoveBookAsync(Book book)
         {
             if (BookExists(book))
             {
@@ -150,7 +152,7 @@ namespace Student_Book_Managment.Services.Managers
                 TitleToBookMap.Remove(book.Title);
                 IdToBookMap.Remove(book.Id);
 
-                SaveAllAsync();
+                await SaveAllAsync();
 
                 return true;
             }
@@ -160,7 +162,7 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
-        public static bool RemoveAllBooks()
+        public static async Task<bool> RemoveAllBooksAsync()
         {
             if (SetOfBooks.Count > 0)
             {
@@ -169,7 +171,7 @@ namespace Student_Book_Managment.Services.Managers
                 IdToBookMap.Clear();
                 AuthorToBooksSetMap.Clear();
                 YearToBooksSortedList.Clear();
-                SaveAllAsync();
+                await SaveAllAsync();
                 return true;
             }
             else

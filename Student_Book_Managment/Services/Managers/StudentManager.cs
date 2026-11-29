@@ -1,5 +1,6 @@
 ﻿using Student_Book_Managment.DataHandlers;
 using Student_Book_Managment.Exceptions;
+using Student_Book_Managment.Helpers;
 using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.UI.Printers;
@@ -13,7 +14,8 @@ namespace Student_Book_Managment.Services.StudentsService
         private static readonly SortedList<char, List<Student>> BestGradeToStudentsMap = new SortedList<char, List<Student>>();
         private static readonly Dictionary<int, List<Student>> RollToStudentsMap = new Dictionary<int, List<Student>>();
         private static readonly Dictionary<int, Student> IdToStudentMap = new Dictionary<int, Student>();
-        private static readonly string FilePath = @"C:\Users\user\Desktop\Backend\Projects\Student&BookManagment\Student_Book_Managment\JsonFolders\Students.json";
+        private static readonly Dictionary<string, Student> EmailToStudentMap = new Dictionary<string, Student>(StringComparer.OrdinalIgnoreCase);
+        private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "students.json");
         public static async Task InitializeAsync()
         {
             StudentStorageData data = await JsonFIleStorage.LoadAsync<StudentStorageData>(FilePath);
@@ -46,7 +48,41 @@ namespace Student_Book_Managment.Services.StudentsService
             rollStudents.Add(s);
             studentsList.Add(s);
             IdToStudentMap.Add(s.Id, s);
+            EmailToStudentMap.Add(s.Email, s);
         }
+
+        public static bool Login(string name, string password, string email)
+        {
+            // searching for Student object that has the same email as the one that is passed in by checking 
+            // Email to student map dictionary, keyed by email, value being the student.
+            if (EmailToStudentMap.TryGetValue(email, out Student? student)) 
+            {
+                // if the student object is found, we check if that student's property values match with the passed in ones (name & password).
+
+                // checking if names match
+                bool nameMatches = student.Name == name;
+
+                // checking if passwords match via passwordhasher
+                bool passwordMatches = PasswordHasher.Verify(password, student.PasswordHash, student.PasswordSalt);
+
+                // if student's properties and the passed in values match, we log the student in by setting session.CurrentStudent to the student object, and return true.
+                if (nameMatches && passwordMatches)
+                {
+                    Session.CurrentStudent = student;
+                    return true;
+                }
+                else
+                {
+                    // if either one of the properties dont match with the passed in values, we return false.
+                    return false;
+                }
+            }
+            else
+            {
+                return false; // if student with the passed in email couldn't be found, it isn't valid, and we return false.
+            }
+        }
+
 
         public static bool IsEmpty() => studentsList.Count == 0;
 
@@ -181,6 +217,7 @@ namespace Student_Book_Managment.Services.StudentsService
                 studentsList.Remove(student);
                 IdToStudentMap.Remove(student.Id);
                 RollToStudentsMap[student.RollNum].Remove(student);
+                EmailToStudentMap.Remove(student.Email);
                 SaveAllAsync();
                 return true;
             }
@@ -198,6 +235,7 @@ namespace Student_Book_Managment.Services.StudentsService
                 IdToStudentMap.Clear();
                 BestGradeToStudentsMap.Clear();
                 RollToStudentsMap.Clear();
+                EmailToStudentMap.Clear();
                 SaveAllAsync();
                 return true;
             }
