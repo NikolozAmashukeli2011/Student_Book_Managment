@@ -44,7 +44,7 @@ namespace Student_Book_Managment.Helpers.Prompters
             if (Prompter.TryPromptGeneric(txt, errTxt, out int num, canExit: true)) return num; return null;
         }
 
-        public static char? PromptGrade(string txt = "Input student's grade (type Back to return): ", string errTxt = "Grade must be a char, try again: ")
+        public static char? PromptGrade(string txt = "Input student's grade (type Back to return): ", string errTxt = "Grade must be a letter (A-F, Excluding E), try again: ")
         {
             return Prompter.TryPromptValid(txt, errTxt, g => Student.IsValidGrade(char.ToUpper(g)), out char grade, canExit: true) ? char.ToUpper(grade) : null;
         }

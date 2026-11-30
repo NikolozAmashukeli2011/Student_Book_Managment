@@ -13,7 +13,7 @@ namespace Student_Book_Managment.Enums
         // Update
         UpdateStudentGrade,
 
-        // Library (student)
+        // Library
         BorrowBook,
         ReturnBook,
         DisplayBorrowedBooks,

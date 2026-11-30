@@ -3,14 +3,13 @@ using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.UI.Printers;
 using Student_Book_Managment.Models.Books;
-using Student_Book_Managment.Services;
 using Student_Managment.Models;
 
 namespace Student_Book_Managment.Services.Managers
 {
-    internal static class LibraryManager // Separate Manager for the library, containing Dictionary with key of book id,
-                                         // and value of the student id who has borrowed it.
+    internal static class LibraryManager // Separate Manager for the library, needed to fix the gap with book modification and borrowing status modification.
     {
+        // Dictionary with key of book id, and value of the student id who has borrowed it.
         private static readonly Dictionary<int, int> BookIdToBorrowerId = new Dictionary<int, int>();
 
         public static bool BorrowBook(Student student, Book book)
@@ -31,9 +30,8 @@ namespace Student_Book_Managment.Services.Managers
                 student.BorrowedBooks.Add(book); // adding book object to borrowed books property of the student.
                 return DataStore.SaveAll();
             }
-            else if (book.BorrowedByStudentId == student.Id) // if the student who is trying to borrow this book is already borrowing this book,
-                                                             // or book's borrowedByStudentId isnt null, meaning it is borrowed by someone else,
-                                                             // we throw an exception.
+            else if (book.BorrowedByStudentId == student.Id)  // if the student who is trying to borrow this book is already borrowing this book,
+            // or book's borrowedByStudentId isnt null, meaning it is borrowed by someone else, we throw an exception.
             {
                 throw new BookBorrowedException("You have already borrowed this book.");
             }
@@ -47,33 +45,32 @@ namespace Student_Book_Managment.Services.Managers
         {
             BookManager.GetBookById(bookId, out Book? book);
 
-            if (student.BorrowedBooks.Remove(book!)) // .Remove() on collections returns true if element is successfully found and removed,
-                                                     // so here, if student.BorrowedBooks.Remove() was successfull, we set books borrowedByStudentId to null.
-                                                     // BookIdToBorrowerId dictionary gets kvp with key of bookId removed, and we return true. otherwise false.
+            if (student.BorrowedBooks.Remove(book!)) // .Remove() on collections returns true if element is successfully found and removed
             {
-                book!.BorrowedByStudentId = null;
-                BookIdToBorrowerId.Remove(bookId);
+                book!.BorrowedByStudentId = null;   // so here, if student.BorrowedBooks.Remove() was successfull, we set books borrowedByStudentId to null.
+                BookIdToBorrowerId.Remove(bookId); // BookIdToBorrowerId dictionary gets kvp with key of bookId removed.
                 return DataStore.SaveAll();
             }
             else
             {
-                return false;
+                return false; // otherwise we return false false.
             }
         }
+
         public static bool RemoveBook(Book book)
         {
-            if (BookIdToBorrowerId.TryGetValue(book.Id, out int borrowerId))
+            if (BookIdToBorrowerId.TryGetValue(book.Id, out int borrowerId)) // If this book has a borrowed id, meaning it has been borowed by a student
             {
-                if (StudentManager.FindStudentById(borrowerId, out Student? student))
+                if (StudentManager.FindStudentById(borrowerId, out Student? student)) // then find the borrower by borrowed id
                 {
-                    student!.BorrowedBooks.Remove(book);
+                    student!.BorrowedBooks.Remove(book); // and remove the book from that students borrowed books property
                 }
             }
 
-            BookManager.RemoveBook(book);
-            BookIdToBorrowerId.Remove(book.Id);
+            BookManager.RemoveBook(book); // removing books from bookmanager collections
+            BookIdToBorrowerId.Remove(book.Id); // removing the kvp of book id to borrower id
 
-            return DataStore.SaveAll();
+            return DataStore.SaveAll(); // saving the changes to the files
         }
 
         public static bool RemoveAllBooks()

@@ -10,31 +10,6 @@ namespace Student_Book_Managment.Services.MenuActions
 {
     static class StudentMenuActions
     {
-        private static string optionsConverter(AUTH option) => option switch
-        {
-            AUTH.Login => "Login",
-            AUTH.Register => "Register",
-            _ => option.ToString()
-        };
-
-        private static AUTH[] choices = [AUTH.Login, AUTH.Register];
-        public static void Auth()
-        {
-            while (Session.CurrentStudent is null)
-            {
-                AUTH choice = PromptPrinter.SelectionPrinter(title: "What would you like to do?", choices: choices, converter: optionsConverter);
-
-                if (choice == AUTH.Login)
-                {
-                    Login();
-                }
-                else
-                {
-                    Register();
-                }
-            }
-        }
-
         public static void Login()
         {
             if (StudentPrompter.PromptName(txt: "Input your name: ") is not string name) return;

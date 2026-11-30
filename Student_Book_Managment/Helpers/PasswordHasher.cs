@@ -7,9 +7,10 @@ namespace Student_Book_Managment.Helpers
         private const int SaltSize = 16; // salt's byte amount.
         private const int HashSize = 32; // hash's byte amount.
         private const int Iteration = 600_000; // amount of iteration for HMAC SHA256 hashing to pass into Pbkdf2 method.
+        // Iteration is needed to make password guessing with brute force much slower and expensive.
         private static readonly HashAlgorithmName Algorithm = HashAlgorithmName.SHA256; // algorithm which will be used on each iteration.
         private static byte[] Hash(string password, byte[] salt) => Rfc2898DeriveBytes.Pbkdf2(password, salt, Iteration, Algorithm, HashSize); // Hash method taking string password
-                                                                                                                                               //and byte array salt as a param, and returning hashed password (byte[]) by using Pbkdf2 method, which runs Hashing algorithm (SHA256 in our case) multiple of times (600k in my case).
+        // and byte array salt as a param, and returning hashed password (byte[]) by using Pbkdf2 method, which runs Hashing algorithm (SHA256 in my case) multiple of times (600k in my case).
 
         // Create method takes in string password as param, and returns tuple of hash and salt by generating random salt, 
         // hashing the passed in password with that salt, then turning that salt and hash (which are byte array) to string.
