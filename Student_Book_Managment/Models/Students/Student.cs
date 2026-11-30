@@ -9,18 +9,30 @@ namespace Student_Managment.Models
     internal class Student
     {
         public static readonly HashSet<char> grades = new HashSet<char>() { 'A', 'B', 'C', 'D', 'F' }; // set of chars which is used to prevent invalid grades via .contains().
+
         [HideInTable]
         public HashSet<Book> BorrowedBooks { get; set; } = []; // storing the set of books that this student has borrowed from the library.
+
         public int Id { get; set; }
-        public int Age { get; set; }
+
+        [HideInTable]
+        public DateOnly BirthDate { get; init; }
+
+        [JsonIgnore] // serializer ignores this property
+        public int Age => CalculateAge(BirthDate); // => means run the code each time someone asks (gets).
+
         public string Email { get; set; } = string.Empty;
+
         [HideInTable]
         public string PasswordHash { get; private set; }
+
         [HideInTable]
         public string PasswordSalt { get; private set; }
+
         public string Name { get; set; } = string.Empty;
         public int RollNum { get; set; }
         private static int _Count = 0;
+
         [HideInTable] // attribute that goes on properties, which hides them from the table (UI/Printers/TablePrinter.cs).
         public static int Count
         {
@@ -60,11 +72,11 @@ namespace Student_Managment.Models
                           // JsonConstructor attribute tells jsonSerializer to use this constructor.
 
         // private constructor is for loading data from json files.
-        private Student(int id, int age, string name, int rollNum, char grade, string email, string passwordHash, string passwordSalt)
+        private Student(int id, DateOnly birthDate, string name, int rollNum, char grade, string email, string passwordHash, string passwordSalt)
         {
             Id = id;
-            Age = age;
             Name = name;
+            BirthDate = birthDate;
             RollNum = rollNum;
             Grade = grade;
             Email = email;
@@ -73,13 +85,18 @@ namespace Student_Managment.Models
         }
 
         // register is for creating brand new students.
-        public static Student Register(string password, int age, string name, int rollNum, char grade, string email)
+        public static Student Register(string password, DateOnly birthDate, string name, int rollNum, char grade, string email)
         {
             Count++; // increasing id count
             int id = Count; // setting id variable to count
             (string hash, string salt) = PasswordHasher.Create(password); // creating password hash and salt.
-            Student student = new Student(id, age, name, rollNum, grade, email, hash, salt); // returning new student.
+            Student student = new Student(id, birthDate, name, rollNum, grade, email, hash, salt); // returning new student.
             return student;
+        }
+
+        public static int CalculateAge(DateOnly date)
+        {
+            return DateOnly.FromDateTime(DateTime.Today).Year - date.Year;
         }
 
         public bool PasswordIsValid(string password) => PasswordHasher.Verify(password, PasswordHash, PasswordSalt);

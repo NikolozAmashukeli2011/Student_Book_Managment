@@ -26,9 +26,9 @@ namespace Student_Book_Managment.Helpers.Prompters
             return Prompter.TryPromptValid(txt, errTxt, p => validator(p), out string password, canExit: true) ? password : null;
         }
 
-        public static int? PromptAge(string txt = "Input student's Age (type Back to return): ", string errTxt = "Input must be an integer, try again: ", string retryTxt = "Age must be below 100 and above 6, try again: ")
+        public static DateOnly? PromptBirthDate(string txt = "Input student's Birth date (yyyy-MM-dd) (type Back to return): ", string errTxt = "Input must be in a valid format (yyyy-MM-dd), and year that's greater than 6, and below 100, try again: ", string retryTxt = "Age must be below 100 and above 6, try again: ")
         {
-            return Prompter.TryPromptValid(txt, errTxt, a => a is >= 6 and <= 100, out int age, canExit: true) ? age : null;
+            return Prompter.TryPromptValid(txt, errTxt, a => Student.CalculateAge(a) is >= 6 and <= 100, out DateOnly birthDate, canExit: true) ? birthDate : null;
         }
 
         public static int PromptId(string txt = "Input student's Id (type Back to return): ", string errTxt = "Input must be an integer, try again: ") => Prompter.PromptGeneric<int>(txt, errTxt);
@@ -57,13 +57,13 @@ namespace Student_Book_Managment.Helpers.Prompters
         public static Student? PromptStudent()
         {
             if (PromptPassword() is not string password) return null;
-            if (PromptAge() is not int age) return null;
+            if (PromptBirthDate() is not DateOnly birthDate) return null;
             if (PromptName() is not string name) return null;
             if (PromptRollNum() is not int rollNum) return null;
             if (PromptGrade() is not char grade) return null;
             if (PromptEmail() is not string email) return null;
 
-            Student student = Student.Register(password, age, name, rollNum, grade, email);
+            Student student = Student.Register(password, birthDate, name, rollNum, grade, email);
 
             return student;
         }
