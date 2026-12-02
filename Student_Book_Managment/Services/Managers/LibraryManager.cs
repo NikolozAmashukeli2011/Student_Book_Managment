@@ -14,7 +14,7 @@ namespace Student_Book_Managment.Services.Managers
 
         public static bool BorrowBook(Student student, Book book)
         {
-            if (book.BorrowedByStudentId == null) // if no one is borrowing this book currently, we set the property to student.id.
+            if (book.BorrowedByStudentId is null) // if no one is borrowing this book currently, we set the property to student.id.
             {
                 book.BorrowedByStudentId = student.Id;
 
@@ -57,6 +57,16 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
+        public static void SetBorrower(int bookId, int studentId)
+        {
+            BookIdToBorrowerId[bookId] = studentId;
+        }
+
+        public static void ClearBorrower(int bookId)
+        {
+            BookIdToBorrowerId.Remove(bookId);
+        }
+
         public static bool RemoveBook(Book book)
         {
             if (BookIdToBorrowerId.TryGetValue(book.Id, out int borrowerId)) // If this book has a borrowed id, meaning it has been borowed by a student
@@ -83,7 +93,7 @@ namespace Student_Book_Managment.Services.Managers
 
         public static void DisplayBorrowedBooks(Student student)
         {
-            if (student.BorrowedBooks.Count == 0)
+            if (student.BorrowedBooks.Count is 0)
             {
                 MarkupPrinter.PrintError("Student hasn't borrowed any books!\n");
             }

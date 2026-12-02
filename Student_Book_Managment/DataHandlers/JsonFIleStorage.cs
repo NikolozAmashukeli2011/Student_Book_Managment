@@ -12,7 +12,7 @@ namespace Student_Book_Managment.DataHandlers
             {
                 string json = JsonSerializer.Serialize(data, Options);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                 File.WriteAllText(path, json);
+                File.WriteAllText(path, json);
                 return true;
             }
             catch (IOException ex)
@@ -27,7 +27,7 @@ namespace Student_Book_Managment.DataHandlers
             }
         }
 
-        public static T Load<T>(string path) where T : new() // T : new() means T must be a type with an empty constructor.
+        public static T Load<T>(string path) where T : new() // T : new() means T must be a type with an public empty constructor.
         {
             if (!File.Exists(path)) return new T();
 

@@ -1,5 +1,4 @@
-﻿using Student_Book_Managment.Enums;
-using Student_Book_Managment.Helpers.Printers;
+﻿using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.Prompters;
 using Student_Book_Managment.Helpers.UI.Printers;
@@ -98,24 +97,31 @@ namespace Student_Book_Managment.Services.MenuActions
 
         public static void RemoveStudentByIdAction()
         {
-            if (StudentManager.IsEmpty())
+            if (StudentManager.IsEmpty()) // if student managers collections are empty, we print the error and return.
             {
                 MarkupPrinter.PrintError("\nThere are no Students!");
+                return;
             }
 
-            int id = StudentPrompter.PromptId();
+            int id = StudentPrompter.PromptId(); // getting id input from user.
 
-            bool foundSuccessfully = StudentManager.FindStudentById(id, out Student? student);
+            bool foundSuccessfully = StudentManager.FindStudentById(id, out Student? student); // bool indicating that student was found (id is valid).
 
-            if (foundSuccessfully)
+            if (foundSuccessfully) // if studentwas found
             {
-                StudentManager.RemoveStudent(student!);
-                MarkupPrinter.PrintSuccess("\nStudent removed successfully!");
-                TablePrinter.PrintObj(student!, MethodStyles.RemoveStyles);
+                if (StudentManager.RemoveStudent(student!)) // if student is removed successfully
+                {
+                    MarkupPrinter.PrintSuccess("\nStudent removed successfully!"); // print success msg
+                    TablePrinter.PrintObj(student!, MethodStyles.RemoveStyles); // and print students data table
+                }
+                else
+                {
+                    MarkupPrinter.PrintError("Removing the student failed!");
+                }
             }
             else
             {
-                MarkupPrinter.PrintError($"\nStudent with id: {id} couldn't be found.");
+                MarkupPrinter.PrintError($"\nStudent with id: {id} couldn't be found."); // else, id was invalid, so we print the error.
             }
         }
 
@@ -150,7 +156,7 @@ namespace Student_Book_Managment.Services.MenuActions
         }
         public static void FindStudentByIdAction()
         {
-            if(StudentManager.IsEmpty())
+            if (StudentManager.IsEmpty())
             {
                 MarkupPrinter.PrintError("\nThere are no Students!");
                 return;

@@ -38,5 +38,6 @@ namespace Student_Book_Managment.Helpers
             // on third check, which is not secure since attacker could check how long each check takes, and from that tiny difference he learns how much of their guess was right,
             // which allows them to learn hash byte by byte. FixedTimeEquals checks every byte, so where the difference is doesnt matter.
         }
+
     }
 }

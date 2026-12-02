@@ -1,140 +1,140 @@
 ﻿using Student_Book_Managment.Enums;
 using Student_Book_Managment.Services.Managers;
-using Student_Book_Managment.Services.MenuActions;
 
-namespace Student_Book_Managment.Services.MENUACTIONs
+namespace Student_Book_Managment.Services.MenuActions
 {
     public static class MenuCatalog
     {
-        public static MENUACTION[] StudentActions = // array holding Actions that student role can run.
+        public static MENU_ACTION[] StudentActions = // array holding Actions that student role can run.
         {
             // Library
-            MENUACTION.BorrowBook,
-            MENUACTION.ReturnBook,
+            MENU_ACTION.BorrowBook,
+            MENU_ACTION.ReturnBook,
 
             // Display
-            MENUACTION.DisplayBorrowedBooks,
-            MENUACTION.DisplayAllBooks,
-            MENUACTION.DisplayBooksByYear,
+            MENU_ACTION.DisplayBorrowedBooks,
+            MENU_ACTION.DisplayAllBooks,
+            MENU_ACTION.DisplayBooksByYear,
 
             // Find
-            MENUACTION.FindBookById,
-            MENUACTION.FindBookByTitle,
+            MENU_ACTION.FindBookById,
+            MENU_ACTION.FindBookByTitle,
 
             // Back
-            MENUACTION.Back,
+            MENU_ACTION.Back,
 
             // Exit
-            MENUACTION.Exit
+            MENU_ACTION.Exit
         };
 
-        public static MENUACTION[] AdminActions = // array holding Actions that admin role can run.
+        public static MENU_ACTION[] AdminActions = // array holding Actions that admin role can run.
          {
             // Add
-            MENUACTION.AddStudent,
-            MENUACTION.AddBook,
+            MENU_ACTION.AddStudent,
+            MENU_ACTION.AddBook,
 
             // Update
-            MENUACTION.UpdateStudentGrade,
+            MENU_ACTION.UpdateStudentGrade,
 
             // Display
-            MENUACTION.DisplayAllStudents,
-            MENUACTION.DisplayStudentsByGrade,
-            MENUACTION.DisplayAllBooks,
-            MENUACTION.DisplayBooksByYear,
+            MENU_ACTION.DisplayAllStudents,
+            MENU_ACTION.DisplayStudentsByGrade,
+            MENU_ACTION.DisplayAllBooks,
+            MENU_ACTION.DisplayBooksByYear,
 
             // Find
-            MENUACTION.FindBookById,
-            MENUACTION.FindBookByTitle,
-            MENUACTION.FindStudentById,
-            MENUACTION.FindStudentsByRollNumber,
+            MENU_ACTION.FindBookById,
+            MENU_ACTION.FindBookByTitle,
+            MENU_ACTION.FindStudentById,
+            MENU_ACTION.FindStudentsByRollNumber,
 
             // Remove
-            MENUACTION.RemoveStudentById,
-            MENUACTION.RemoveBookById,
-            MENUACTION.RemoveAllStudents,
-            MENUACTION.RemoveAllBooks,
+            MENU_ACTION.RemoveStudentById,
+            MENU_ACTION.RemoveBookById,
+            MENU_ACTION.RemoveAllStudents,
+            MENU_ACTION.RemoveAllBooks,
 
             //Back
-            MENUACTION.Back,
+            MENU_ACTION.Back,
 
             // Exit
-            MENUACTION.Exit
+            MENU_ACTION.Exit
         };
 
-        public static string ToDisplayText(MENUACTION action) => action switch // using switch case to match Menu Action enum options to the markup text thats supposed to be displayed
-                                                                               // in selectionPrompt (Ansi Console).
+        // using switch case to match Menu Action enum options to the markup text thats supposed to be displayed
+        // in selectionPrompt (Ansi Console).
+        public static string ToDisplayText(MENU_ACTION action) => action switch
         {
             // Add
-            MENUACTION.AddStudent => "[green]Add a student[/]",
-            MENUACTION.AddBook => "[green]Add a book[/]",
+            MENU_ACTION.AddStudent => "[green]Add a student[/]",
+            MENU_ACTION.AddBook => "[green]Add a book[/]",
 
             // Library
-            MENUACTION.BorrowBook => "[green]Borrow a book[/]",
-            MENUACTION.ReturnBook => "[green]Return a book[/]",
+            MENU_ACTION.BorrowBook => "[green]Borrow a book[/]",
+            MENU_ACTION.ReturnBook => "[green]Return a book[/]",
 
             // Update
-            MENUACTION.UpdateStudentGrade => "[yellow]Update student's grade[/]",
+            MENU_ACTION.UpdateStudentGrade => "[yellow]Update student's grade[/]",
 
             // Display
-            MENUACTION.DisplayBorrowedBooks => "[cyan]Display borrowed books[/]",
-            MENUACTION.DisplayAllStudents => "[cyan]Display all students[/]",
-            MENUACTION.DisplayStudentsByGrade => "[cyan]Display students by grade[/]",
-            MENUACTION.DisplayAllBooks => "[cyan]Display all books[/]",
-            MENUACTION.DisplayBooksByYear => "[cyan]Display books by year[/]",
+            MENU_ACTION.DisplayBorrowedBooks => "[cyan]Display borrowed books[/]",
+            MENU_ACTION.DisplayAllStudents => "[cyan]Display all students[/]",
+            MENU_ACTION.DisplayStudentsByGrade => "[cyan]Display students by grade[/]",
+            MENU_ACTION.DisplayAllBooks => "[cyan]Display all books[/]",
+            MENU_ACTION.DisplayBooksByYear => "[cyan]Display books by year[/]",
 
             // Find
-            MENUACTION.FindBookById => "[magenta]Find book by id[/]",
-            MENUACTION.FindBookByTitle => "[magenta]Find book by title[/]",
-            MENUACTION.FindStudentById => "[magenta]Find student by id[/]",
-            MENUACTION.FindStudentsByRollNumber => "[magenta]Find students by roll number[/]",
+            MENU_ACTION.FindBookById => "[magenta]Find book by id[/]",
+            MENU_ACTION.FindBookByTitle => "[magenta]Find book by title[/]",
+            MENU_ACTION.FindStudentById => "[magenta]Find student by id[/]",
+            MENU_ACTION.FindStudentsByRollNumber => "[magenta]Find students by roll number[/]",
 
             // Remove
-            MENUACTION.RemoveStudentById => "[red]Remove student by id[/]",
-            MENUACTION.RemoveBookById => "[red]Remove book by id[/]",
-            MENUACTION.RemoveAllStudents => "[red]Remove all students[/]",
-            MENUACTION.RemoveAllBooks => "[red]Remove all books[/]",
+            MENU_ACTION.RemoveStudentById => "[red]Remove student by id[/]",
+            MENU_ACTION.RemoveBookById => "[red]Remove book by id[/]",
+            MENU_ACTION.RemoveAllStudents => "[red]Remove all students[/]",
+            MENU_ACTION.RemoveAllBooks => "[red]Remove all books[/]",
 
             //Back
-            MENUACTION.Back => "[silver]Back[/]",
+            MENU_ACTION.Back => "[silver]Back[/]",
 
             // Exit
-            MENUACTION.Exit => "[grey]Exit[/]",
+            MENU_ACTION.Exit => "[grey]Exit[/]",
 
             _ => action.ToString()
         };
 
-        public static Dictionary<MENUACTION, Action> Actions = new() // storing all action enum items as key, and actual Action (method reference) as the value.
+        public static Dictionary<MENU_ACTION, Action> ActionsMap = new() // storing all action enum items as key, and actual Action (method reference) as the value.
         {
             // Library
-            [MENUACTION.BorrowBook] = BookMenuActions.BorrowBook,
-            [MENUACTION.ReturnBook] = BookMenuActions.ReturnBook,
-            [MENUACTION.DisplayBorrowedBooks] = BookMenuActions.DisplayBorrowedBooks,
+            [MENU_ACTION.BorrowBook] = BookMenuActions.BorrowBook,
+            [MENU_ACTION.ReturnBook] = BookMenuActions.ReturnBook,
+            [MENU_ACTION.DisplayBorrowedBooks] = BookMenuActions.DisplayBorrowedBooks,
 
             // Add
-            [MENUACTION.AddStudent] = StudentMenuActions.AddStudentAction,
-            [MENUACTION.AddBook] = BookMenuActions.AddBook,
+            [MENU_ACTION.AddStudent] = StudentMenuActions.AddStudentAction,
+            [MENU_ACTION.AddBook] = BookMenuActions.AddBook,
 
             // Update
-            [MENUACTION.UpdateStudentGrade] = StudentMenuActions.ModifyGrade,
+            [MENU_ACTION.UpdateStudentGrade] = StudentMenuActions.ModifyGrade,
 
             // Display
-            [MENUACTION.DisplayAllStudents] = StudentManager.DisplayAllStudents,
-            [MENUACTION.DisplayStudentsByGrade] = StudentManager.DisplayStudentsByGrade,
-            [MENUACTION.DisplayAllBooks] = BookManager.DisplayAllBooks,
-            [MENUACTION.DisplayBooksByYear] = BookManager.DisplayBooksByYear,
+            [MENU_ACTION.DisplayAllStudents] = StudentManager.DisplayAllStudents,
+            [MENU_ACTION.DisplayStudentsByGrade] = StudentManager.DisplayStudentsByGrade,
+            [MENU_ACTION.DisplayAllBooks] = BookManager.DisplayAllBooks,
+            [MENU_ACTION.DisplayBooksByYear] = BookManager.DisplayBooksByYear,
 
             // Find
-            [MENUACTION.FindStudentById] = StudentMenuActions.FindStudentByIdAction,
-            [MENUACTION.FindStudentsByRollNumber] = StudentMenuActions.FindStudentsByRollNum,
-            [MENUACTION.FindBookById] = BookMenuActions.FindBookById,
-            [MENUACTION.FindBookByTitle] = BookMenuActions.FindBookByTitle,
+            [MENU_ACTION.FindStudentById] = StudentMenuActions.FindStudentByIdAction,
+            [MENU_ACTION.FindStudentsByRollNumber] = StudentMenuActions.FindStudentsByRollNum,
+            [MENU_ACTION.FindBookById] = BookMenuActions.FindBookById,
+            [MENU_ACTION.FindBookByTitle] = BookMenuActions.FindBookByTitle,
 
             // Remove
-            [MENUACTION.RemoveStudentById] = StudentMenuActions.RemoveStudentByIdAction,
-            [MENUACTION.RemoveAllStudents] = StudentMenuActions.RemoveAllStudents,
-            [MENUACTION.RemoveBookById] = BookMenuActions.RemoveBookById,
-            [MENUACTION.RemoveAllBooks] = BookMenuActions.RemoveAllBooks
+            [MENU_ACTION.RemoveStudentById] = StudentMenuActions.RemoveStudentByIdAction,
+            [MENU_ACTION.RemoveAllStudents] = StudentMenuActions.RemoveAllStudents,
+            [MENU_ACTION.RemoveBookById] = BookMenuActions.RemoveBookById,
+            [MENU_ACTION.RemoveAllBooks] = BookMenuActions.RemoveAllBooks
         };
 
     }

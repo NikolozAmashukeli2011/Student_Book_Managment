@@ -68,8 +68,9 @@ namespace Student_Managment.Models
 
         }
 
-        [JsonConstructor] // jsonSerializer ignores private constructors on default, which would cause an exception in my case, since i read from json files and create student objects.
-                          // JsonConstructor attribute tells jsonSerializer to use this constructor.
+        // jsonSerializer ignores private constructors on default, which would cause an exception in my case, since i read from json files and create student objects.
+        // JsonConstructor attribute tells jsonSerializer to use this constructor.
+        [JsonConstructor] 
 
         // private constructor is for loading data from json files.
         private Student(int id, DateOnly birthDate, string name, int rollNum, char grade, string email, string passwordHash, string passwordSalt)
@@ -96,7 +97,16 @@ namespace Student_Managment.Models
 
         public static int CalculateAge(DateOnly date)
         {
-            return DateOnly.FromDateTime(DateTime.Today).Year - date.Year;
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today); // storing todays date
+
+            int age = today.Year - date.Year; // substracting birthdates year from todays year
+
+            if(date.AddYears(age) > today) // if birthdate plus age is in the future, student has not had a birthday yet
+            {
+                age--; // so we substract
+            }
+
+            return age;
         }
 
         public bool PasswordIsValid(string password) => PasswordHasher.Verify(password, PasswordHash, PasswordSalt);

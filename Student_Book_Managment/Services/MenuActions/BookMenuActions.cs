@@ -30,25 +30,26 @@ namespace Student_Book_Managment.Services.MenuActions
 
         public static void BorrowBook()
         {
-            if (BookManager.IsEmpty())
+            if (BookManager.IsEmpty()) // if book managers collections are empty, there are no books, therefore user cant borrow a book
             {
                 MarkupPrinter.PrintError("\nThere are no Books!");
                 return;
             }
 
-            int bookId = BookPrompter.PromptId();
+            int bookId = BookPrompter.PromptId(); // getting users inputted id
 
-            if (!BookManager.IdIsValid(bookId))
+            if (!BookManager.IdIsValid(bookId)) // if id is not valid, meaning there are no books with that id, we log the error text and return.
             {
                 MarkupPrinter.PrintError($"Book with id: {bookId} doesn't exist!\n");
                 return;
             }
 
-            BookManager.GetBookById(bookId, out Book? book);
+            BookManager.GetBookById(bookId, out Book? book); // getting book by book id (id is valid since invalid id check happens before this call)
 
             try
             {
-                if (LibraryManager.BorrowBook(Session.CurrentStudent!, book!))
+                // passing session.currentstudent as the student param since only current student can run borrow, return, & display borrowed books
+                if (LibraryManager.BorrowBook(Session.CurrentStudent!, book!)) 
                 {
                     MarkupPrinter.PrintSuccess($"{Session.CurrentStudent!.Name} borrowed {book!.Title} successfully!");
                 }
@@ -141,11 +142,12 @@ namespace Student_Book_Managment.Services.MenuActions
                 return;
             }
 
-            int id = BookPrompter.PromptId();
+            int id = BookPrompter.PromptId(); 
 
-            if (BookManager.GetBookById(id, out Book? foundBook))
+            if (BookManager.GetBookById(id, out Book? foundBook)) 
             {
                 bool success = LibraryManager.RemoveBook(foundBook!);
+
                 if (success)
                 {
                     MarkupPrinter.PrintSuccess("\nBook removed successfully!");

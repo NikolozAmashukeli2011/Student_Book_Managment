@@ -12,7 +12,7 @@ namespace Student_Book_Managment.Services.Managers
         public static Dictionary<string, Book> TitleToBookMap = new Dictionary<string, Book>(StringComparer.OrdinalIgnoreCase);
         public static Dictionary<int, Book> IdToBookMap = new Dictionary<int, Book>();
         public static SortedList<int, HashSet<Book>> YearToBooksSortedList = new SortedList<int, HashSet<Book>>();
-        private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "books.json"); // appContent.basedirectory -> current directory. data - subfolder. 
+        private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "books.json"); // appContent.basedirectory -> current directory. data -> subfolder. 
                                                                                                                 // books.json -> json file. 
 
         public static void Initialize()
@@ -27,7 +27,7 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
-        public static bool SaveAll () =>  JsonFIleStorage.Save(new BookStorageData(Book.Count, SetOfBooks), FilePath);
+        public static bool SaveAll() => JsonFIleStorage.Save(new BookStorageData(Book.Count, SetOfBooks), FilePath);
 
         private static void AddToAll(Book b)
         {
@@ -50,7 +50,7 @@ namespace Student_Book_Managment.Services.Managers
             IdToBookMap.Add(b.Id, b);
         }
 
-        private static bool BookExists(Book b) => IdToBookMap.ContainsKey(b.Id);
+        private static bool BookExists(Book b) => TitleToBookMap.ContainsKey(b.Title);
 
         public static bool IsEmpty() => SetOfBooks.Count == 0;
 

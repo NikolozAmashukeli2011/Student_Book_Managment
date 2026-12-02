@@ -34,7 +34,7 @@ namespace Student_Book_Managment.Helpers.UI.Printers
             var rule = new Rule($"[bold]{Markup.Escape(title)}[/]")
             {
                 Justification = Justify.Left,
-                Style = new Spectre.Console.Style(color)
+                Style = new Style(color)
             };
 
             AnsiConsole.Write(rule);

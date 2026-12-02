@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Student_Managment.Models
+﻿namespace Student_Managment.Models
 {
     internal class StudentStorageData // same thing here, a wrapper class which is a blueprint of how data should be saved in the json files.
     {

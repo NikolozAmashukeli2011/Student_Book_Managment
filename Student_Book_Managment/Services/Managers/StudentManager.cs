@@ -12,13 +12,14 @@ namespace Student_Book_Managment.Services.Managers
     static class StudentManager
     {
         private static readonly List<Student> studentsList = new List<Student>();
+        public static IReadOnlyList<Student> GetAllStudents() => studentsList.AsReadOnly();
         private static readonly SortedList<char, List<Student>> BestGradeToStudentsMap = new SortedList<char, List<Student>>();
         private static readonly Dictionary<int, List<Student>> RollToStudentsMap = new Dictionary<int, List<Student>>();
         private static readonly Dictionary<int, Student> IdToStudentMap = new Dictionary<int, Student>();
         private static readonly Dictionary<string, Student> EmailToStudentMap = new Dictionary<string, Student>(StringComparer.OrdinalIgnoreCase);
         private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "students.json");
 
-        public static void Initlialize()
+        public static void Initialize()
         {
             StudentStorageData data = JsonFIleStorage.Load<StudentStorageData>(FilePath);
 
@@ -106,9 +107,9 @@ namespace Student_Book_Managment.Services.Managers
                     BestGradeToStudentsMap[pastGrade].Remove(student); // else, we remove the student from list of students keyed by past grade.
                 }
 
-                if (BestGradeToStudentsMap.ContainsKey(grade)) // if key exists, add student to that list (value).
+                if (BestGradeToStudentsMap.TryGetValue(grade, out List<Student>? value)) // if key exists, add student to that list (value).
                 {
-                    BestGradeToStudentsMap[grade].Add(student);
+                    value.Add(student);
                 }
                 else
                 {
@@ -211,17 +212,27 @@ namespace Student_Book_Managment.Services.Managers
         {
             if (StudentExists(student))
             {
-                RemoveAllBorrowedBooks();
+                RemoveAllBorrowedBooks(student);
 
-                BestGradeToStudentsMap.TryGetValue(student.Grade, out List<Student>? students);
-                students?.Remove(student);
+                BestGradeToStudentsMap[student.Grade].Remove(student);
+
+                if (BestGradeToStudentsMap[student.Grade].Count is 0)
+                {
+                    BestGradeToStudentsMap.Remove(student.Grade);
+                }
+
                 studentsList.Remove(student);
                 IdToStudentMap.Remove(student.Id);
                 RollToStudentsMap[student.RollNum].Remove(student);
+
+                if (RollToStudentsMap[student.RollNum].Count is 0)
+                {
+                    RollToStudentsMap.Remove(student.RollNum);
+                }
+
                 EmailToStudentMap.Remove(student.Email);
 
-                SaveAll();
-                return true;
+                return DataStore.SaveAll();
             }
             else
             {
@@ -244,8 +255,7 @@ namespace Student_Book_Managment.Services.Managers
                 BestGradeToStudentsMap.Clear();
                 RollToStudentsMap.Clear();
                 EmailToStudentMap.Clear();
-                SaveAll();
-                return true;
+                return DataStore.SaveAll();
             }
         }
 
@@ -260,7 +270,32 @@ namespace Student_Book_Managment.Services.Managers
 
                 s.BorrowedBooks.Clear();
             }
+        }
 
+        //public static void RemoveAllBorrowedBooks(Student s)
+        //{
+        //    foreach (Book b in s.BorrowedBooks)
+        //    {
+        //        b.BorrowedByStudentId = null;
+        //    }
+
+        //    s.BorrowedBooks.Clear();
+        //}
+
+        public static void RemoveAllBorrowedBooks(Student s)
+        {
+            foreach (Book b in s.BorrowedBooks)
+            {
+                if (BookManager.GetBookById(b.Id, out Book? canonicalBook) && canonicalBook is not null)
+                {
+                    canonicalBook.BorrowedByStudentId = null;
+                }
+
+                b.BorrowedByStudentId = null;
+                LibraryManager.ClearBorrower(b.Id);
+            }
+
+            s.BorrowedBooks.Clear();
         }
 
     }

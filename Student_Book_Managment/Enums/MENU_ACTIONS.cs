@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Student_Book_Managment.Enums
+﻿namespace Student_Book_Managment.Enums
 {
-    public enum MENUACTION
+    public enum MENU_ACTION
     {
         // Add
         AddStudent,
