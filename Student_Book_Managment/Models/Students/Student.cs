@@ -1,6 +1,9 @@
 ﻿using Student_Book_Managment.Attributes;
 using Student_Book_Managment.Exceptions;
 using Student_Book_Managment.Helpers;
+using Student_Book_Managment.Helpers.Printers;
+using Student_Book_Managment.Helpers.Printers.TableStyles;
+using Student_Book_Managment.Helpers.UI.Printers;
 using Student_Book_Managment.Models.Books;
 using System.Text.Json.Serialization;
 
