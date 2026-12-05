@@ -190,8 +190,15 @@ namespace Student_Book_Managment.Services.MenuActions
 
             if (sure)
             {
-                StudentManager.RemoveAllStudents();
-                MarkupPrinter.PrintSuccess("\nStudents removed successfully!");
+                if (LibraryManager.RemoveAllStudents())
+                {
+                    MarkupPrinter.PrintSuccess("\nStudents removed successfully!");
+                }
+                else
+                {
+                    MarkupPrinter.PrintError("Couldn't remove all the students!");
+                }
+
             }
         }
 

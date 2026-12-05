@@ -8,9 +8,25 @@ namespace Student_Book_Managment.Models.Books
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Author { get; set; } = string.Empty;
-
-        [HideInTable]
-        public int? BorrowedByStudentId { get; set; } = null; // nullable integer storing the id of the student who is currently borrowing it. default as null.
+        public int _Stock = 1;
+        public int Stock
+        {
+            get
+            {
+                return _Stock;
+            }
+            set
+            {
+                if (value < 0)
+                {
+                    throw new ArgumentOutOfRangeException("Stock cant be negative.");
+                }
+                else
+                {
+                    _Stock = value;
+                }
+            }
+        }
         private static int _Count = 0;
 
         [HideInTable]
@@ -46,23 +62,19 @@ namespace Student_Book_Managment.Models.Books
             }
         }
 
-        public Book()
-        {
+        public Book() {}
 
-        }
-
-        public Book(string title, string author, int yearOfPublish)
+        public Book(string title, string author, int stock, int yearOfPublish)
         {
             Count++;
             Id = Count;
             Title = title;
             Author = author;
+            Stock = stock;
             YearOfPublish = yearOfPublish;
         }
 
-        public override string ToString()
-        {
-            return $"Id: {Id}, Title: {Title}, Author: {Author}, Year Of Publish: {YearOfPublish}.\n";
-        }
+        public override string ToString() => $"Id: {Id}, Title: {Title}, Author: {Author}, Stock: {Stock}, Year Of Publish: {YearOfPublish}.\n";
+   
     }
 }

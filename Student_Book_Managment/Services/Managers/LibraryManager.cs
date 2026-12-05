@@ -1,109 +1,166 @@
-﻿using Student_Book_Managment.Exceptions;
+﻿using Student_Book_Managment.DataHandlers;
+using Student_Book_Managment.Enums;
 using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.UI.Printers;
+using Student_Book_Managment.Helpers.UI.Styles;
 using Student_Book_Managment.Models.Books;
+using Student_Book_Managment.Models.Loans;
 using Student_Managment.Models;
 
 namespace Student_Book_Managment.Services.Managers
 {
     internal static class LibraryManager // Separate Manager for the library, needed to fix the gap with book modification and borrowing status modification.
     {
-        // Dictionary with key of book id, and value of the student id who has borrowed it.
-        private static readonly Dictionary<int, int> BookIdToBorrowerId = new Dictionary<int, int>();
+        private static readonly Dictionary<(int, int), Loan> StudentBookIdToLoanMap = []; // storing student id and borrowed books id tuple as key, and Loan as the value.
 
-        public static bool BorrowBook(Student student, Book book)
+        private static List<Loan> LoanList => StudentBookIdToLoanMap.Values.ToList();
+
+        private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "data", "loans.json");
+
+        public static void Initialize()
         {
-            if (book.BorrowedByStudentId is null) // if no one is borrowing this book currently, we set the property to student.id.
+            LoanStorageData data = JsonFIleStorage.Load<LoanStorageData>(FilePath);
+
+            foreach (Loan loan in data.Loans)
             {
-                book.BorrowedByStudentId = student.Id;
-
-                if (BookIdToBorrowerId.ContainsKey(book.Id)) // if the key of book.id already exists, we modify its value to student.id.
-                {
-                    BookIdToBorrowerId[book.Id] = student.Id;
-                }
-                else
-                {
-                    BookIdToBorrowerId.Add(book.Id, student.Id); // otherwise, we create a brand new kvp.
-                }
-
-                student.BorrowedBooks.Add(book); // adding book object to borrowed books property of the student.
-                return DataStore.SaveAll();
+                StudentBookIdToLoanMap.Add((loan.StudentId, loan.BookId), loan);
             }
-            else if (book.BorrowedByStudentId == student.Id)  // if the student who is trying to borrow this book is already borrowing this book,
-            // or book's borrowedByStudentId isnt null, meaning it is borrowed by someone else, we throw an exception.
+        }
+
+        public static bool SaveAll() => JsonFIleStorage.Save(new LoanStorageData(LoanList), FilePath);
+
+        public static BORROW_RESULT BorrowBook(Student student, Book book, int amount)
+        {
+            if (amount <= 0)
             {
-                throw new BookBorrowedException("You have already borrowed this book.");
+                return BORROW_RESULT.InvalidAmount;
+            }
+
+            if (!BookManager.DecreaseStock(book, amount)) // if the passed in amount isnt valid (more than books stock), we return not enough stock
+            {
+                return BORROW_RESULT.NotEnoughStock;
+            }
+
+            (int, int) tuple = (student.Id, book.Id);
+
+            if (StudentBookIdToLoanMap.TryGetValue(tuple, out Loan? loan)) // if kvp exists, we modify value, and set it again
+            {
+                loan = loan with { Amount = loan.Amount + amount };
+                StudentBookIdToLoanMap[tuple] = loan;
             }
             else
             {
-                throw new BookBorrowedException($"Book is already borrowed by student with id: {book.BorrowedByStudentId}.");
+                StudentBookIdToLoanMap.Add(tuple, new Loan(student.Id, book.Id, amount)); // else we create a new kvp
             }
+
+            return DataStore.SaveAll() ? BORROW_RESULT.Success : BORROW_RESULT.SaveFailed;
         }
 
-        public static bool ReturnBook(Student student, int bookId)
+        public static RETURN_RESULT ReturnBook(Student student, int bookId, int returnAmount)
         {
-            BookManager.GetBookById(bookId, out Book? book);
+            (int, int) tuple = (student.Id, bookId);
 
-            if (student.BorrowedBooks.Remove(book!)) // .Remove() on collections returns true if element is successfully found and removed
+            if (!BookManager.GetBookById(bookId, out Book? book)) return RETURN_RESULT.InvalidId; // if id isnt valid (book with that id doesn't exist, we return invalid id
+
+            if (!StudentBookIdToLoanMap.TryGetValue(tuple, out Loan? loan)) return RETURN_RESULT.NotLoaned; // if student hasnt loaned that book, we return not loaned
+
+            if (returnAmount > loan.Amount) return RETURN_RESULT.ExceedsLoan; // if amount of books copy user is trying to return is more than the amount user has loaned, we return exceeds loan
+
+            if (returnAmount <= 0) return RETURN_RESULT.InvalidAmount; // if amount of books user wants to return is 0 or negative, return invalid amount
+
+            // so here id is valid, student has actually loaned that book, and the amount parameter is valid
+
+            BookManager.IncreaseStock(book!, returnAmount); // increasing the stock of the book that the student returned by how many of the copy he has returned
+
+            loan = loan with { Amount = loan.Amount - returnAmount }; // loan = loan with creates a brand new loan with amount reduced
+
+            if (loan.Amount is 0) // if reduced loan amount is equal to 0, that means the student returned every copy of book, so we remove it from the dictionary
             {
-                book!.BorrowedByStudentId = null;   // so here, if student.BorrowedBooks.Remove() was successfull, we set books borrowedByStudentId to null.
-                BookIdToBorrowerId.Remove(bookId); // BookIdToBorrowerId dictionary gets kvp with key of bookId removed.
-                return DataStore.SaveAll();
+                StudentBookIdToLoanMap.Remove(tuple);
             }
             else
             {
-                return false; // otherwise we return false false.
+                StudentBookIdToLoanMap[tuple] = loan; // else we set the loan to the loan with reduced amount
             }
-        }
 
-        public static void SetBorrower(int bookId, int studentId)
-        {
-            BookIdToBorrowerId[bookId] = studentId;
-        }
-
-        public static void ClearBorrower(int bookId)
-        {
-            BookIdToBorrowerId.Remove(bookId);
+            return DataStore.SaveAll() ? RETURN_RESULT.Success : RETURN_RESULT.SaveFailed;
         }
 
         public static bool RemoveBook(Book book)
         {
-            if (BookIdToBorrowerId.TryGetValue(book.Id, out int borrowerId)) // If this book has a borrowed id, meaning it has been borowed by a student
+            if (!BookManager.RemoveBook(book)) return false;
+
+            foreach (Loan loan in LoanList)
             {
-                if (StudentManager.FindStudentById(borrowerId, out Student? student)) // then find the borrower by borrowed id
+                if (loan.BookId == book.Id)
                 {
-                    student!.BorrowedBooks.Remove(book); // and remove the book from that students borrowed books property
+                    StudentBookIdToLoanMap.Remove((loan.StudentId, book.Id));
                 }
             }
 
-            BookManager.RemoveBook(book); // removing books from bookmanager collections
-            BookIdToBorrowerId.Remove(book.Id); // removing the kvp of book id to borrower id
-
-            return DataStore.SaveAll(); // saving the changes to the files
+            return DataStore.SaveAll();
         }
 
         public static bool RemoveAllBooks()
         {
-            BookIdToBorrowerId.Clear();
-            StudentManager.RemoveAllBorrowedBooks();
-            BookManager.RemoveAllBooks();
+            StudentBookIdToLoanMap.Clear(); // clearing the dictionary
+            BookManager.RemoveAllBooks(); // removing all the books from bookmanager
+            return DataStore.SaveAll(); // saving to json files
+        }
+
+        public static bool RemoveAllStudents()
+        {
+            if (StudentManager.IsEmpty()) // if there are no students to remove return false
+            {
+                return false;
+            }
+
+            if (!StudentManager.RemoveAllStudents()) // if clearing the studentmanagers collections failed, return false
+            {
+                return false;
+            }
+
+            foreach (Loan l in LoanList) // looping over loans
+            {
+                if (!BookManager.GetBookById(l.BookId, out Book? book)) // if book cant be found, skip the iteration
+                {
+                    continue;
+                }
+
+                BookManager.IncreaseStock(book!, l.Amount); // increasing the books count by how much of its copy was borrowed
+            }
+
+            StudentBookIdToLoanMap.Clear(); // clearing loan map
             return DataStore.SaveAll();
+        }
+
+        public static bool HasBorrowed(int studentId, out Loan? found)
+        {
+            found = LoanList.FirstOrDefault(l => l.StudentId == studentId);
+            return found != null;
         }
 
         public static void DisplayBorrowedBooks(Student student)
         {
-            if (student.BorrowedBooks.Count is 0)
+            // checking if loan list contains a loan whose student id property matches passed in students id, if so, we add it to studentloans list
+            List<Loan> studentLoans = LoanList.Where(l => l.StudentId == student.Id).ToList();
+
+            if (studentLoans.Count is 0) // if theres not even 1 loan whose student id matches the passed in students id, we print error and return
             {
                 MarkupPrinter.PrintError("Student hasn't borrowed any books!\n");
+                return;
             }
-            else
-            {
-                MarkupPrinter.PrintColoredHeader("Borrowed Books", MethodStyles.DisplayStyles);
 
-                foreach (Book book in student.BorrowedBooks)
+            MarkupPrinter.PrintColoredHeader("BORROWED BOOKS", MethodStyles.DisplayStyles);
+
+            foreach (Loan loan in studentLoans) // looping over students loan, getting book id property out of loan and filtering bookmanagers collection to get the book object
+            {
+                if (BookManager.GetBookById(loan.BookId, out Book? book))
                 {
-                    TablePrinter.PrintObj(book, MethodStyles.DisplayStyles);
+                    BorrowedBooksRow row = new BorrowedBooksRow(book!.Id, book!.Title, book.Author, book.YearOfPublish, loan.Amount);
+
+                    TablePrinter.PrintObj(row, MethodStyles.DisplayStyles);
                 }
             }
         }

@@ -1,7 +1,8 @@
-﻿using Student_Book_Managment.Exceptions;
+﻿using Student_Book_Managment.Enums;
 using Student_Book_Managment.Helpers.Printers;
 using Student_Book_Managment.Helpers.Printers.TableStyles;
 using Student_Book_Managment.Helpers.Prompters;
+using Student_Book_Managment.Helpers.UI;
 using Student_Book_Managment.Helpers.UI.Printers;
 using Student_Book_Managment.Models.Books;
 using Student_Book_Managment.Services.Managers;
@@ -28,6 +29,40 @@ namespace Student_Book_Managment.Services.MenuActions
             }
         }
 
+        private static void ModifyStock(bool increase = true)
+        {
+            int bookId = BookPrompter.PromptId();
+
+            bool success = BookManager.GetBookById(bookId, out Book? foundBook);
+
+            Func<Book, int, bool> method = increase ? BookManager.IncreaseStock : BookManager.DecreaseStock;
+
+            string txt = increase ? "increment" : "decrement";
+
+            if (success)
+            {
+                int amount = BookPrompter.PromptStock();
+
+                if (method(foundBook!, amount))
+                {
+                    MarkupPrinter.PrintSuccess($"\n{foundBook!.Title}'s Stock {txt}ed successfully!");
+                }
+                else
+                {
+                    string errTxt = $"Failed to {txt} the stock!";
+                    MarkupPrinter.PrintError(errTxt);
+                }
+            }
+            else
+            {
+                MarkupPrinter.PrintError("\nBook Couldn't be found!");
+            }
+        }
+
+        public static void IncrementBookStock() => ModifyStock();
+
+        public static void DecrementBookStock() => ModifyStock(increase: false);
+
         public static void BorrowBook()
         {
             if (BookManager.IsEmpty()) // if book managers collections are empty, there are no books, therefore user cant borrow a book
@@ -38,35 +73,24 @@ namespace Student_Book_Managment.Services.MenuActions
 
             int bookId = BookPrompter.PromptId(); // getting users inputted id
 
-            if (!BookManager.IdIsValid(bookId)) // if id is not valid, meaning there are no books with that id, we log the error text and return.
+            if (!BookManager.GetBookById(bookId, out Book? book)) // if book cant be found, that means id is not valid, we log the error text and return.
             {
                 MarkupPrinter.PrintError($"Book with id: {bookId} doesn't exist!\n");
                 return;
             }
 
-            BookManager.GetBookById(bookId, out Book? book); // getting book by book id (id is valid since invalid id check happens before this call)
+            int amount = BookPrompter.PromptStock(); // getting stocks amount
 
-            try
-            {
-                // passing session.currentstudent as the student param since only current student can run borrow, return, & display borrowed books
-                if (LibraryManager.BorrowBook(Session.CurrentStudent!, book!)) 
-                {
-                    MarkupPrinter.PrintSuccess($"{Session.CurrentStudent!.Name} borrowed {book!.Title} successfully!");
-                }
-                else
-                {
-                    MarkupPrinter.PrintError("Borrowing failed!");
-                }
-            }
-            catch (BookBorrowedException ex)
-            {
-                MarkupPrinter.PrintError($"{ex.Message}. Thrown at: {ex.ThrownAt}");
-            }
+            BORROW_RESULT result = LibraryManager.BorrowBook(Session.CurrentStudent!, book!, amount); // capturing borrowing results
+
+            string markup = ResultMessages.ToMarkup(result, book!.Stock); // storing markup
+
+            MarkupPrinter.PrintMarkup(markup); 
         }
 
         public static void ReturnBook()
         {
-            if (Session.CurrentStudent!.BorrowedBooks.Count == 0)
+            if (!LibraryManager.HasBorrowed(Session.CurrentStudent!.Id, out _))
             {
                 MarkupPrinter.PrintError("\nYou haven't borrowed any books!");
                 return;
@@ -74,20 +98,13 @@ namespace Student_Book_Managment.Services.MenuActions
 
             int bookId = BookPrompter.PromptId();
 
-            if (!BookManager.IdIsValid(bookId))
-            {
-                MarkupPrinter.PrintError($"\nBook with id: {bookId} Couldn't be found!");
-                return;
-            }
+            int amount = BookPrompter.PromptStock();
 
-            if (LibraryManager.ReturnBook(Session.CurrentStudent!, bookId))
-            {
-                MarkupPrinter.PrintSuccess("\nBook returned successfully!");
-            }
-            else
-            {
-                MarkupPrinter.PrintError("\nYou haven't even borrowed this book!");
-            }
+            RETURN_RESULT result = LibraryManager.ReturnBook(Session.CurrentStudent!, bookId, amount);
+
+            string markup = ResultMessages.ToMarkup(result);
+
+            MarkupPrinter.PrintMarkup(markup);
         }
 
         public static void DisplayBorrowedBooks() => LibraryManager.DisplayBorrowedBooks(Session.CurrentStudent!);
@@ -142,9 +159,9 @@ namespace Student_Book_Managment.Services.MenuActions
                 return;
             }
 
-            int id = BookPrompter.PromptId(); 
+            int id = BookPrompter.PromptId();
 
-            if (BookManager.GetBookById(id, out Book? foundBook)) 
+            if (BookManager.GetBookById(id, out Book? foundBook))
             {
                 bool success = LibraryManager.RemoveBook(foundBook!);
 

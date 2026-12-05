@@ -5,6 +5,7 @@
         // Add
         AddStudent,
         AddBook,
+        IncreaseBookStock,
 
         // Update
         UpdateStudentGrade,
@@ -29,6 +30,7 @@
         // Remove
         RemoveStudentById,
         RemoveBookById,
+        DecreaseBookStock,
         RemoveAllStudents,
         RemoveAllBooks,
 

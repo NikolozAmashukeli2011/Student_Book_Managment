@@ -9,10 +9,6 @@ namespace Student_Managment.Models
     internal class Student
     {
         public static readonly HashSet<char> grades = new HashSet<char>() { 'A', 'B', 'C', 'D', 'F' }; // set of chars which is used to prevent invalid grades via .contains().
-
-        [HideInTable]
-        public HashSet<Book> BorrowedBooks { get; set; } = []; // storing the set of books that this student has borrowed from the library.
-
         public int Id { get; set; }
 
         [HideInTable]
@@ -113,9 +109,7 @@ namespace Student_Managment.Models
 
         public static bool IsValidGrade(char grade) => grades.Contains(grade); // preventing invalid grade arguments.
 
-        public override string ToString()
-        {
-            return $"Id: {Id}, Name: {Name}, Age: {Age}, Roll Number: {RollNum}, Grade: {Grade}, Email: {Email}.\n";
-        }
+        public override string ToString() => $"Id: {Id}, Name: {Name}, Age: {Age}, Roll Number: {RollNum}, Grade: {Grade}, Email: {Email}.\n";
+
     }
 }

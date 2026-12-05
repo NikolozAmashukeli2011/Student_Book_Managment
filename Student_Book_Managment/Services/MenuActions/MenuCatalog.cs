@@ -32,6 +32,7 @@ namespace Student_Book_Managment.Services.MenuActions
             // Add
             MENU_ACTION.AddStudent,
             MENU_ACTION.AddBook,
+            MENU_ACTION.IncreaseBookStock,
 
             // Update
             MENU_ACTION.UpdateStudentGrade,
@@ -51,6 +52,7 @@ namespace Student_Book_Managment.Services.MenuActions
             // Remove
             MENU_ACTION.RemoveStudentById,
             MENU_ACTION.RemoveBookById,
+            MENU_ACTION.DecreaseBookStock,
             MENU_ACTION.RemoveAllStudents,
             MENU_ACTION.RemoveAllBooks,
 
@@ -68,6 +70,7 @@ namespace Student_Book_Managment.Services.MenuActions
             // Add
             MENU_ACTION.AddStudent => "[green]Add a student[/]",
             MENU_ACTION.AddBook => "[green]Add a book[/]",
+            MENU_ACTION.IncreaseBookStock => "[green]Increase Book's Stock[/]",
 
             // Library
             MENU_ACTION.BorrowBook => "[green]Borrow a book[/]",
@@ -92,6 +95,7 @@ namespace Student_Book_Managment.Services.MenuActions
             // Remove
             MENU_ACTION.RemoveStudentById => "[red]Remove student by id[/]",
             MENU_ACTION.RemoveBookById => "[red]Remove book by id[/]",
+            MENU_ACTION.DecreaseBookStock => "[red]Decrease Book's Stock[/]",
             MENU_ACTION.RemoveAllStudents => "[red]Remove all students[/]",
             MENU_ACTION.RemoveAllBooks => "[red]Remove all books[/]",
 
@@ -114,6 +118,7 @@ namespace Student_Book_Managment.Services.MenuActions
             // Add
             [MENU_ACTION.AddStudent] = StudentMenuActions.AddStudentAction,
             [MENU_ACTION.AddBook] = BookMenuActions.AddBook,
+            [MENU_ACTION.IncreaseBookStock] = BookMenuActions.IncrementBookStock,
 
             // Update
             [MENU_ACTION.UpdateStudentGrade] = StudentMenuActions.ModifyGrade,
@@ -132,8 +137,9 @@ namespace Student_Book_Managment.Services.MenuActions
 
             // Remove
             [MENU_ACTION.RemoveStudentById] = StudentMenuActions.RemoveStudentByIdAction,
-            [MENU_ACTION.RemoveAllStudents] = StudentMenuActions.RemoveAllStudents,
             [MENU_ACTION.RemoveBookById] = BookMenuActions.RemoveBookById,
+            [MENU_ACTION.DecreaseBookStock] = BookMenuActions.DecrementBookStock,
+            [MENU_ACTION.RemoveAllStudents] = StudentMenuActions.RemoveAllStudents,
             [MENU_ACTION.RemoveAllBooks] = BookMenuActions.RemoveAllBooks
         };
 

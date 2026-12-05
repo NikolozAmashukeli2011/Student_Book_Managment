@@ -7,6 +7,18 @@ namespace Student_Book_Managment.Helpers.Prompters
     {
         public static int PromptId(string txt = "Input book's Id: ", string errTxt = "Input must be an integer, try again: ") => Prompter.PromptGeneric<int>(txt, errTxt);
 
+        public static int PromptStock(string txt = "Input book's Stock: ", string errTxt = "Input must be an integer, try again: ", string retryTxt = "Stock's increment count must be greater than 0, try again: ")
+        {
+            int stock = Prompter.PromptGeneric<int>(txt, errTxt);
+
+            while(stock <= 0)
+            {
+                stock = Prompter.PromptGeneric<int>(retryTxt, errTxt);
+            }
+
+            return stock;
+        }
+
         public static string PromptTitle(string txt = "Input book's title: ", string errTxt = "input must be a text, try again: ",
         string retryTxt = "Input mustn't be an empty text, and should contain atleast 1 letter, try again: ")
         {
@@ -34,11 +46,11 @@ namespace Student_Book_Managment.Helpers.Prompters
         }
 
         public static int PromptYear(string txt = "Input new book's year of publish: ", string errTxt = "Input must be an integer, try again: ",
-                                    string retryTtxt = "New book's year of publish must be above 0, and mustn't be above 2026, try again: ")
+                                    string retryTtxt = $"New book's year of publish must be above 0, and mustn't be from future, try again: ")
         {
             int yearOfPublish = Prompter.PromptGeneric<int>(txt, errTxt);
 
-            while (yearOfPublish < 1 || yearOfPublish > 2026)
+            while (yearOfPublish < 1 || yearOfPublish > DateTime.Now.Year)
             {
                 yearOfPublish = Prompter.PromptGeneric<int>(retryTtxt, errTxt);
             }
@@ -50,9 +62,10 @@ namespace Student_Book_Managment.Helpers.Prompters
         {
             string title = PromptTitle();
             string author = PromptAuthor();
+            int stock = PromptStock();
             int yearOfPublish = PromptYear();
 
-            return new Book(title, author, yearOfPublish);
+            return new Book(title, author, stock, yearOfPublish);
         }
     }
 }

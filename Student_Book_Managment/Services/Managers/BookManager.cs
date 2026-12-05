@@ -31,28 +31,29 @@ namespace Student_Book_Managment.Services.Managers
 
         private static void AddToAll(Book b)
         {
-            if (!AuthorToBooksSetMap.TryGetValue(b.Author, out HashSet<Book>? booksSet))
+            if (!AuthorToBooksSetMap.TryGetValue(b.Author, out HashSet<Book>? booksSet)) // if failed to get the value, we create a brand new hashset and set it as value
             {
                 booksSet = new HashSet<Book>();
                 AuthorToBooksSetMap[b.Author] = booksSet;
             }
 
-            if (!YearToBooksSortedList.TryGetValue(b.YearOfPublish, out HashSet<Book>? booksByYear))
+            if (!YearToBooksSortedList.TryGetValue(b.YearOfPublish, out HashSet<Book>? booksByYear)) // same here
             {
                 booksByYear = new HashSet<Book>();
                 YearToBooksSortedList[b.YearOfPublish] = booksByYear;
             }
 
+            // adding to collections
             booksSet.Add(b);
             booksByYear.Add(b);
-            TitleToBookMap.Add(b.Title, b);
             SetOfBooks.Add(b);
+            TitleToBookMap.Add(b.Title, b);
             IdToBookMap.Add(b.Id, b);
         }
 
         private static bool BookExists(Book b) => TitleToBookMap.ContainsKey(b.Title);
 
-        public static bool IsEmpty() => SetOfBooks.Count == 0;
+        public static bool IsEmpty() => SetOfBooks.Count is 0;
 
         public static bool AddBook(Book book)
         {
@@ -63,6 +64,37 @@ namespace Student_Book_Managment.Services.Managers
             else
             {
                 AddToAll(book);
+                SaveAll();
+                return true;
+            }
+        }
+
+        public static bool IncreaseStock(Book b, int amount)
+        {
+            if (amount <= 0) return false;
+
+            if (BookExists(b))
+            {
+                b.Stock += amount;
+                SaveAll();
+                return true;
+            }
+
+            return false;
+        }
+
+        public static bool DecreaseStock(Book b, int amount)
+        {
+            if (amount <= 0) return false;
+            if (!BookExists(b)) return false;
+
+            if (amount > b.Stock)
+            {
+                return false;
+            }
+            else
+            {
+                b.Stock -= amount;
                 SaveAll();
                 return true;
             }

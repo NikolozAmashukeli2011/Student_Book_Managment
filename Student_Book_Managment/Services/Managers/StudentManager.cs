@@ -98,7 +98,7 @@ namespace Student_Book_Managment.Services.Managers
                 char pastGrade = student.Grade; // storing the students past grade before updating it.
                 student.Grade = grade; // modifying students grade with passed in grade.
 
-                if (BestGradeToStudentsMap[pastGrade].Count == 1)
+                if (BestGradeToStudentsMap[pastGrade].Count is 1)
                 {
                     BestGradeToStudentsMap.Remove(pastGrade); // if list of student's with the past grade is only one, that means that only student param is in that list, so we remove the kvp entirely.
                 }
@@ -172,7 +172,7 @@ namespace Student_Book_Managment.Services.Managers
 
             if (rollFound)
             {
-                if (foundList?.Count == 0)
+                if (foundList?.Count is 0)
                 {
                     return false;
                 }
@@ -189,7 +189,7 @@ namespace Student_Book_Managment.Services.Managers
             }
         }
 
-        public static bool IsEmpty() => studentsList.Count == 0;
+        public static bool IsEmpty() => studentsList.Count is 0;
         public static bool EmailIsValid(string email) => EmailToStudentMap.ContainsKey(email);
         private static bool StudentExists(Student student) => EmailIsValid(student.Email);
         public static bool FindStudentById(int id, out Student? foundStudent) => IdToStudentMap.TryGetValue(id, out foundStudent);
@@ -212,7 +212,6 @@ namespace Student_Book_Managment.Services.Managers
         {
             if (StudentExists(student))
             {
-                RemoveAllBorrowedBooks(student);
 
                 BestGradeToStudentsMap[student.Grade].Remove(student);
 
@@ -248,8 +247,6 @@ namespace Student_Book_Managment.Services.Managers
             }
             else
             {
-                RemoveAllBorrowedBooks();
-
                 studentsList.Clear();
                 IdToStudentMap.Clear();
                 BestGradeToStudentsMap.Clear();
@@ -257,45 +254,6 @@ namespace Student_Book_Managment.Services.Managers
                 EmailToStudentMap.Clear();
                 return DataStore.SaveAll();
             }
-        }
-
-        public static void RemoveAllBorrowedBooks()
-        {
-            foreach (Student s in studentsList)
-            {
-                foreach (Book b in s.BorrowedBooks)
-                {
-                    b.BorrowedByStudentId = null;
-                }
-
-                s.BorrowedBooks.Clear();
-            }
-        }
-
-        //public static void RemoveAllBorrowedBooks(Student s)
-        //{
-        //    foreach (Book b in s.BorrowedBooks)
-        //    {
-        //        b.BorrowedByStudentId = null;
-        //    }
-
-        //    s.BorrowedBooks.Clear();
-        //}
-
-        public static void RemoveAllBorrowedBooks(Student s)
-        {
-            foreach (Book b in s.BorrowedBooks)
-            {
-                if (BookManager.GetBookById(b.Id, out Book? canonicalBook) && canonicalBook is not null)
-                {
-                    canonicalBook.BorrowedByStudentId = null;
-                }
-
-                b.BorrowedByStudentId = null;
-                LibraryManager.ClearBorrower(b.Id);
-            }
-
-            s.BorrowedBooks.Clear();
         }
 
     }

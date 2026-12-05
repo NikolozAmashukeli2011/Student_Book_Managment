@@ -17,6 +17,11 @@ namespace Student_Book_Managment.Helpers.UI.Printers
             return markup;
         }
 
+        public static void PrintMarkup(string markup)
+        {
+            AnsiConsole.MarkupLine(markup);
+        }
+
         public static void PrintSuccess(string txt)
         {
             AnsiConsole.MarkupLine(MarkedUpTxt($"{txt}\n", Color.Green, true));
